@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sipspinsavor.com/sitemap.xml

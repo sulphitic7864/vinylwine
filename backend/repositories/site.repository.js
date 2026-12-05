@@ -1,0 +1,104 @@
+import pool from "../config/db.config.js";
+
+export async function findPage(slug) {
+  const [rows] = await pool.execute(
+    "SELECT slug, title, meta_description AS metaDescription, content FROM site_pages WHERE slug = ?",
+    [slug]
+  );
+  return rows[0] || null;
+}
+
+export async function listPages() {
+  const [rows] = await pool.execute(
+    "SELECT slug, title, meta_description AS metaDescription, content, updated_at AS updatedAt FROM site_pages ORDER BY slug"
+  );
+  return rows;
+}
+
+export async function upsertPage(slug, title, metaDescription, content) {
+  await pool.execute(
+    "INSERT INTO site_pages (slug, title, meta_description, content) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE title = VALUES(title), meta_description = VALUES(meta_description), content = VALUES(content)",
+    [slug, title, metaDescription, JSON.stringify(content)]
+  );
+}
+
+export async function removePage(slug) {
+  const [result] = await pool.execute("DELETE FROM site_pages WHERE slug = ?", [slug]);
+  return result.affectedRows > 0;
+}
+
+export async function listUpcomingEvents() {
+  const [rows] = await pool.execute(
+    "SELECT id, slug, title, start_at, end_at, category, description, booking_url, published FROM events WHERE published = TRUE AND start_at >= UTC_TIMESTAMP() ORDER BY start_at LIMIT 50"
+  );
+  return rows;
+}
+
+export async function listEvents() {
+  const [rows] = await pool.execute(
+    "SELECT id, slug, title, start_at, end_at, category, description, booking_url, published FROM events ORDER BY start_at DESC"
+  );
+  return rows;
+}
+
+export async function findEventBySlug(slug) {
+  const [rows] = await pool.execute(
+    "SELECT slug, title, start_at, end_at, category, description, booking_url FROM events WHERE slug = ? AND published = TRUE",
+    [slug]
+  );
+  return rows[0] || null;
+}
+
+export async function upsertEvent(event, id) {
+  const values = [event.slug, event.title, event.startAt, event.endAt, event.category, event.description, event.bookingUrl, event.published];
+  if (id) {
+    const [result] = await pool.execute(
+      "UPDATE events SET slug = ?, title = ?, start_at = ?, end_at = ?, category = ?, description = ?, booking_url = ?, published = ? WHERE id = ?",
+      [...values, id]
+    );
+    return result.affectedRows > 0;
+  }
+  await pool.execute(
+    "INSERT INTO events (slug, title, start_at, end_at, category, description, booking_url, published) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+    values
+  );
+  return true;
+}
+
+export async function removeEvent(id) {
+  const [result] = await pool.execute("DELETE FROM events WHERE id = ?", [id]);
+  return result.affectedRows > 0;
+}
+
+export async function addInquiry(inquiry) {
+  await pool.execute(
+    "INSERT INTO inquiries (type, name, email, phone, message, details) VALUES (?, ?, ?, ?, ?, ?)",
+    [inquiry.type, inquiry.name, inquiry.email, inquiry.phone, inquiry.message, inquiry.details]
+  );
+}
+
+export async function listInquiries() {
+  const [rows] = await pool.execute(
+    "SELECT id, type, name, email, phone, message, details, status, created_at AS createdAt FROM inquiries ORDER BY created_at DESC LIMIT 500"
+  );
+  return rows;
+}
+
+export async function changeInquiryStatus(id, status) {
+  const [result] = await pool.execute("UPDATE inquiries SET status = ? WHERE id = ?", [status, id]);
+  return result.affectedRows > 0;
+}
+
+export async function addSubscriber(name, email) {
+  await pool.execute(
+    "INSERT INTO subscribers (name, email, consent) VALUES (?, ?, TRUE) ON DUPLICATE KEY UPDATE name = VALUES(name), consent = TRUE",
+    [name, email]
+  );
+}
+
+export async function listSubscribers() {
+  const [rows] = await pool.execute(
+    "SELECT id, name, email, consent, created_at AS createdAt FROM subscribers ORDER BY created_at DESC"
+  );
+  return rows;
+}
