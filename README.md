@@ -2,8 +2,8 @@
 
 React rebuild of the Vinyl Wine Bar & Shop website, organized like the PMF project:
 
-- `web/` — public React + Vite website
-- `admin/` — password-protected React content-management panel
+- `web/` — public React + Vite website styled with Tailwind CSS
+- `admin/` — password-protected React content-management panel styled with Tailwind CSS
 - `backend/` — Express API, MySQL persistence, form handling, and media uploads
 
 The public website retains the observed WordPress paths (`/wine-club/`, `/wine-tours`, `/events-and-reservations/`, `/contact-us`, `/events/`, `/event/:slug/`, and `/selector-registration/`). Content, upcoming events, newsletter consent, contact messages, and event inquiries are managed by the API.
