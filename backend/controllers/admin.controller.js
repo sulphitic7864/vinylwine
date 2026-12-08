@@ -37,17 +37,18 @@ const serializeEvent = (row) => ({
 export async function login(req, res) {
   const email = asString(req.body?.email, 254).toLowerCase();
   const password = typeof req.body?.password === "string" ? req.body.password : "";
-  if (!process.env.ADMIN_EMAIL || !process.env.ADMIN_PASSWORD_HASH || !process.env.JWT_SECRET) {
+  if (!process.env.JWT_SECRET) {
     return res.status(503).json({ error: "Administrator login is not configured on the server." });
   }
-  if (email !== process.env.ADMIN_EMAIL.toLowerCase() || !(await bcrypt.compare(password, process.env.ADMIN_PASSWORD_HASH))) {
+  const admin = await siteRepository.findAdminByEmail(email);
+  if (!admin || !admin.isActive || !(await bcrypt.compare(password, admin.passwordHash))) {
     return res.status(401).json({ error: "Email or password is incorrect." });
   }
-  const token = jwt.sign({ sub: email, role: "admin" }, process.env.JWT_SECRET, {
+  const token = jwt.sign({ sub: String(admin.id), email: admin.email, role: "admin" }, process.env.JWT_SECRET, {
     expiresIn: "8h",
     issuer: "vinylwine-admin"
   });
-  res.json({ token, email });
+  res.json({ token, email: admin.email });
 }
 
 export async function getPages(_req, res) {

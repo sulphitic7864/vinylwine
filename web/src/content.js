@@ -18,7 +18,7 @@ export const pages = {
     title: "Wine Club · Vinyl Wine Bar & Shop",
     metaDescription: "Join the Vinyl Wine Club for curated small-producer wines, complimentary tastings, member-only events, and monthly pickup parties.",
     content: {
-      eyebrow: "VINYL WINE CLUB",
+      eyebrow: "WINE CLUB",
       headline: "Become a Member",
       intro: "Two tiers built around wine, access, and community. Your bottles ship every month.",
       image: "https://sipspinsavor.com/wp-content/themes/vinyl-theme/images/gallery-wines.webp"

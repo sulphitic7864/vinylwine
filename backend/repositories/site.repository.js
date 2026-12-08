@@ -1,5 +1,13 @@
 import pool from "../config/db.config.js";
 
+export async function findAdminByEmail(email) {
+  const [rows] = await pool.execute(
+    "SELECT id, email, password_hash AS passwordHash, is_active AS isActive FROM admin_users WHERE email = ? LIMIT 1",
+    [email]
+  );
+  return rows[0] || null;
+}
+
 export async function findPage(slug) {
   const [rows] = await pool.execute(
     "SELECT slug, title, meta_description AS metaDescription, content FROM site_pages WHERE slug = ?",

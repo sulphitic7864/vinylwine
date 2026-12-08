@@ -12,7 +12,7 @@ import publicRoutes from "./routes/public.router.js";
 import { initializeDatabase } from "./services/database.service.js";
 
 const app = express();
-const port = Number(process.env.PORT || 8080);
+const port = 8080;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const uploadDirectory = path.join(__dirname, "uploads");
 const allowedOrigins = new Set(
@@ -22,7 +22,6 @@ const allowedOrigins = new Set(
     .filter(Boolean)
 );
 
-app.set("trust proxy", Number(process.env.TRUST_PROXY || 0));
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
 app.use(cors({
   origin(origin, callback) {

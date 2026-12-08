@@ -16,34 +16,34 @@ The public website retains the observed WordPress paths (`/wine-club/`, `/wine-t
 
 ## Local setup
 
-1. Create a MySQL database and application user. Copy `backend/.env.example` to `backend/.env` and set the database credentials, a unique `JWT_SECRET` (at least 32 random characters), `ADMIN_EMAIL`, and a bcrypt `ADMIN_PASSWORD_HASH`.
-2. From `backend/`, install dependencies and generate a password hash (enter the chosen password when prompted):
+1. Create a MySQL database and application user. Copy `backend/.env.example` to `backend/.env` and set the database credentials and a unique `JWT_SECRET` (at least 32 random characters).
+2. From `backend/`, install dependencies and start the API once to create the schema, including the empty `admin_users` table:
 
    ```sh
    npm install
+   npm run dev
+   ```
+
+3. Generate a bcrypt hash for the admin's chosen password:
+
+   ```sh
    node scripts/hash-password.js
    ```
 
-   Paste the printed hash into `ADMIN_PASSWORD_HASH`. Do not commit `.env` or use the password hash as a user password.
-3. Install dependencies and start each project in its own terminal. On Windows PowerShell, use `Set-Location D:\Projects\vinylwine\backend` (or the corresponding project folder) before running each `npm` command:
+   Insert the admin account into the database using the entered email and generated hash:
 
-   ```sh
-   npm run dev
+   ```sql
+   INSERT INTO admin_users (email, password_hash) VALUES ('owner@example.com', '<bcrypt hash>');
    ```
 
-   From the `web/` and `admin/` folders, install dependencies once with `npm install`, then start each app in its own terminal with:
-
-   ```sh
-   npm run dev
-   ```
-
-4. Open the public site at `http://localhost:5173` and the admin panel at `http://localhost:5174`. The API creates its tables and first-run page/event content when it starts.
+   Do not commit `.env` or use the hash as a password. Add administrators with additional rows; set `is_active` to `FALSE` to disable an account.
+4. From the `web/` and `admin/` folders, install dependencies once with `npm install`, then start each app in its own terminal with `npm run dev`. Open the site at `http://localhost:5173` and the admin panel at `http://localhost:5174`.
 
 Set `VITE_API_URL` in `web/.env` and `admin/.env` when the API is hosted elsewhere. Set `FRONTEND_ORIGINS` in the API to the exact public and admin origins before deployment. Production uses the existing Google Analytics property (`G-MEP4CVKY7J`); set `VITE_GA_ID` to override it.
 
 ## Admin capabilities
 
-- Sign in with the server-configured administrator account.
+- Sign in with an active account from the database's `admin_users` table.
 - Edit page titles, search descriptions, content, and images; add or remove custom pages.
 - Upload JPG, PNG, or WebP content images (5 MB maximum).
 - Create, edit, publish, and remove events.
@@ -52,7 +52,7 @@ Set `VITE_API_URL` in `web/.env` and `admin/.env` when the API is hosted elsewhe
 
 ## Production and security
 
-- Configure database, JWT, administrator credentials, allowed origins, and `TRUST_PROXY` as hosting secrets; never expose them in Vite environment variables. Set `TRUST_PROXY` to the number of trusted reverse proxies in front of the API.
+- Configure database credentials, the JWT secret, and allowed origins as hosting secrets; never expose them in Vite environment variables.
 - Use a unique random JWT secret, HTTPS, a least-privilege MySQL account, regular database backups, and a persistent upload volume (or replace local uploads with managed object storage).
 - Serve `web/dist` and `admin/dist` from separate origins and configure history-API fallback to each `index.html`. The admin app should be hosted on a restricted admin origin.
 - Point `VITE_API_URL` at the production API and set the API's `FRONTEND_ORIGINS` allowlist to both exact site origins.
