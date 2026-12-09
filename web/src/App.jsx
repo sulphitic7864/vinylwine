@@ -36,7 +36,7 @@ function usePage(slug) {
   const [page, setPage] = useState(pages[slug]);
   const [error, setError] = useState("");
   useEffect(() => {
-    let active = true; 
+    let active = true;
     apiRequest(`/public/pages/${slug}`).then((remote) => {
       if (active) {
         setPage({ title: remote.title, metaDescription: remote.metaDescription, content: remote.content });
