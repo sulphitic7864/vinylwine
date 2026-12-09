@@ -54,8 +54,8 @@ Set `VITE_API_URL` in `web/.env` and `admin/.env` when the API is hosted elsewhe
 
 - Configure database credentials and the JWT secret in the API's server environment; set the exact allowed frontend origins there. Never expose secrets in Vite environment variables.
 - Use a unique random JWT secret, HTTPS, a least-privilege MySQL account, regular database backups, and a persistent upload volume (or replace local uploads with managed object storage).
-- The main-only cPanel workflow deploys `admin/` to `admin.sipspinsavor.com`, `backend/` to `api.sipspinsavor.com`, and `web/` to `dev.sipspinsavor.com`; configure the matching document roots in cPanel.
-- The admin and public builds use `VITE_API_URL=https://api.sipspinsavor.com/api`. Allow only `https://admin.sipspinsavor.com` and `https://dev.sipspinsavor.com` in the API's `FRONTEND_ORIGINS`.
+- Vercel deploys `admin/` and `web/` as separate projects. Configure `VITE_API_URL` in both Vercel projects to `https://stg-api.wwwebdevelopment.com/api`.
+- The main-only GitHub Actions workflow deploys `backend/` to `/home/wwwwebdevelopment/dev-backend/` and restarts the cPanel Node.js application. Configure `FRONTEND_ORIGINS` in the API environment to the exact Vercel admin and web origins.
 - Configure GitHub Actions and cPanel as described in [`.github/DEPLOYMENT.md`](.github/DEPLOYMENT.md).
 - The API rate-limits sign-in and public forms, validates inputs, stores passwords as a bcrypt hash, uses expiring signed admin tokens, and only accepts image uploads in supported formats.
 

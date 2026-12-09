@@ -1,4 +1,4 @@
-name: Deploy Vinyl Wine to cPanel (main only)
+name: Deploy Vinyl Wine API to staging cPanel (main only)
 
 on:
   push:
@@ -10,17 +10,15 @@ permissions:
   contents: read
 
 concurrency:
-  group: vinylwine-production
+  group: vinylwine-api-staging
   cancel-in-progress: false
 
 jobs:
   detect-changes:
-    name: Detect changed projects
+    name: Detect API changes
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     outputs:
-      admin: ${{ steps.changes.outputs.admin }}
-      web: ${{ steps.changes.outputs.web }}
       backend: ${{ steps.changes.outputs.backend }}
     steps:
       - uses: actions/checkout@v4
@@ -32,8 +30,6 @@ jobs:
         shell: bash
         run: |
           if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
-            admin=true
-            web=true
             backend=true
           else
             before="${{ github.event.before }}"
@@ -43,12 +39,8 @@ jobs:
               changed_files="$(git diff --name-only "$before" "$GITHUB_SHA")"
             fi
 
-            admin=false
-            web=false
             backend=false
 
-            if grep -q '^admin/' <<<"$changed_files"; then admin=true; fi
-            if grep -q '^web/' <<<"$changed_files"; then web=true; fi
             if grep -q '^backend/' <<<"$changed_files"; then backend=true; fi
             if grep -q '^\.github/workflows/' <<<"$changed_files"; then
               backend=true
@@ -56,9 +48,7 @@ jobs:
           fi
 
           echo "Branch: $GITHUB_REF_NAME"
-          echo "Changed project(s): admin=$admin web=$web backend=$backend"
-          echo "admin=$admin" >> "$GITHUB_OUTPUT"
-          echo "web=$web" >> "$GITHUB_OUTPUT"
+          echo "API changed: backend=$backend"
           echo "backend=$backend" >> "$GITHUB_OUTPUT"
 
   verify-deployment-config:
@@ -66,9 +56,7 @@ jobs:
     needs: detect-changes
     if: >-
       github.ref == 'refs/heads/main' &&
-      (needs.detect-changes.outputs.admin == 'true' ||
-       needs.detect-changes.outputs.web == 'true' ||
-       needs.detect-changes.outputs.backend == 'true')
+      needs.detect-changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
     env:
       SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
@@ -84,172 +72,28 @@ jobs:
             fi
           done
 
-  deploy-admin:
-    name: Build and deploy admin (/admin)
-    needs: [detect-changes, verify-deployment-config]
-    if: needs.detect-changes.outputs.admin == 'true'
-    runs-on: ubuntu-latest
-    env:
-      VITE_API_URL: https://api.sipspinsavor.com/api
-      DEPLOY_TARGET: /home/chamaines/admin/
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Test SSH connection
-        uses: appleboy/ssh-action@v1.2.2
-        with:
-          host: 67.43.13.116
-          username: ${{ secrets.SSH_USERNAME }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          port: 22
-          script: echo SSH_OK
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-          cache-dependency-path: admin/package-lock.json
-
-      - name: Install Admin Dependencies
-        working-directory: admin
-        run: npm ci
-
-      - name: Build Admin
-        working-directory: admin
-        run: npm run build
-
-      - name: Verify Admin Build
-        run: ls -la admin/dist
-
-      - name: Configure Admin Route Fallback
-        working-directory: admin
-        run: |
-          cat > dist/.htaccess <<'EOF'
-          Options -MultiViews
-          RewriteEngine On
-          RewriteBase /
-          RewriteRule ^index\.html$ - [L]
-          RewriteCond %{REQUEST_FILENAME} !-f
-          RewriteCond %{REQUEST_FILENAME} !-d
-          RewriteRule . /index.html [L]
-          EOF
-
-      - name: Upload admin build
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: 67.43.13.116
-          username: ${{ secrets.SSH_USERNAME }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          port: 22
-          source: "admin/dist/*"
-          target: ${{ env.DEPLOY_TARGET }}
-          strip_components: 2
-          overwrite: true
-          timeout: 120s
-          command_timeout: 120s
-
-  deploy-web:
-    name: Build and deploy website (/dev)
-    needs: [detect-changes, verify-deployment-config, deploy-admin]
-    if: >-
-      always() &&
-      needs.detect-changes.outputs.web == 'true' &&
-      needs.verify-deployment-config.result == 'success' &&
-      (needs.deploy-admin.result == 'success' || needs.deploy-admin.result == 'skipped')
-    runs-on: ubuntu-latest
-    env:
-      VITE_API_URL: https://api.sipspinsavor.com/api
-      DEPLOY_TARGET: /home/chamaines/dev/
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Test SSH connection
-        uses: appleboy/ssh-action@v1.2.2
-        with:
-          host: 67.43.13.116
-          username: ${{ secrets.SSH_USERNAME }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          port: 22
-          script: echo SSH_OK
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-          cache-dependency-path: web/package-lock.json
-
-      - name: Install Web Dependencies
-        working-directory: web
-        run: npm ci
-
-      - name: Build Web
-        working-directory: web
-        run: npm run build
-
-      - name: Verify Web Build
-        run: ls -la web/dist
-
-      - name: Configure Web Route Fallback
-        working-directory: web
-        run: |
-          cat > dist/.htaccess <<'EOF'
-          Options -MultiViews
-          RewriteEngine On
-          RewriteBase /
-          RewriteRule ^index\.html$ - [L]
-          RewriteCond %{REQUEST_FILENAME} !-f
-          RewriteCond %{REQUEST_FILENAME} !-d
-          RewriteRule . /index.html [L]
-          EOF
-
-      - name: Package website build
-        run: tar -czf "vinyl-web-${GITHUB_SHA}.tar.gz" -C web/dist .
-
-      - name: Upload website archive
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: 67.43.13.116
-          username: ${{ secrets.SSH_USERNAME }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          port: 22
-          source: "vinyl-web-${{ github.sha }}.tar.gz"
-          target: /home/chamaines/
-          overwrite: true
-          timeout: 120s
-          command_timeout: 120s
-
-      - name: Extract and verify website
-        uses: appleboy/ssh-action@v1.2.2
-        with:
-          host: 67.43.13.116
-          username: ${{ secrets.SSH_USERNAME }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          port: 22
-          timeout: 10m
-          command_timeout: 10m
-          script: |
-            set -eu
-            APP_DIR="/home/chamaines/dev"
-            ARCHIVE="/home/chamaines/vinyl-web-${{ github.sha }}.tar.gz"
-            mkdir -p "$APP_DIR"
-            tar -xzf "$ARCHIVE" -C "$APP_DIR"
-            rm -f "$ARCHIVE"
-            test -s "$APP_DIR/index.html"
-            test -d "$APP_DIR/assets"
-            echo "Website files verified in $APP_DIR"
-
   deploy-backend:
-    name: Deploy API (/api)
-    needs: [detect-changes, verify-deployment-config, deploy-admin, deploy-web]
+    name: Deploy API to staging Node.js app
+    needs: [detect-changes, verify-deployment-config]
     if: >-
-      always() &&
+      github.ref == 'refs/heads/main' &&
       needs.detect-changes.outputs.backend == 'true' &&
-      needs.verify-deployment-config.result == 'success' &&
-      (needs.deploy-admin.result == 'success' || needs.deploy-admin.result == 'skipped') &&
-      (needs.deploy-web.result == 'success' || needs.deploy-web.result == 'skipped')
+      needs.verify-deployment-config.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Test SSH connection
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: 67.43.13.116
+          username: ${{ secrets.SSH_USERNAME }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          script: |
+            test -d /home/wwwwebdevelopment/dev-backend
+            test -s /home/wwwwebdevelopment/dev-backend/loader.cjs
+            echo "SSH access and API application root verified"
 
       - uses: actions/setup-node@v4
         with:
@@ -279,7 +123,7 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
           source: "vinyl-backend-${{ github.sha }}.tar.gz"
-          target: /home/chamaines/
+          target: /home/wwwwebdevelopment/
           overwrite: true
           timeout: 120s
           command_timeout: 120s
@@ -295,9 +139,9 @@ jobs:
           command_timeout: 10m
           script: |
             set -eu
-            APP_DIR="/home/chamaines/api"
-            ARCHIVE="/home/chamaines/vinyl-backend-${{ github.sha }}.tar.gz"
-            NODE_ENV_DIR="$HOME/nodevenv/api"
+            APP_DIR="/home/wwwwebdevelopment/dev-backend"
+            ARCHIVE="/home/wwwwebdevelopment/vinyl-backend-${{ github.sha }}.tar.gz"
+            NODE_ENV_DIR="$HOME/nodevenv/dev-backend"
             NODE_ACTIVATED=false
             ACTIVATE=""
 
@@ -328,7 +172,7 @@ jobs:
             fi
 
             if ! command -v npm >/dev/null 2>&1; then
-              echo "Could not locate npm for the cPanel Node.js 20 application rooted at /api."
+              echo "Could not locate npm for the cPanel Node.js 20 application rooted at dev-backend."
               echo "Expected an activation script under $NODE_ENV_DIR or npm under /opt/cpanel/ea-nodejs20/bin."
               echo "Activation scripts found under $HOME/nodevenv:"
               find "$HOME/nodevenv" -maxdepth 5 -name activate -print 2>/dev/null || true
@@ -338,6 +182,9 @@ jobs:
             mkdir -p "$APP_DIR/tmp"
             tar -xzf "$ARCHIVE" --strip-components=1 -C "$APP_DIR"
             rm -f "$ARCHIVE"
+            test -s "$APP_DIR/index.js"
+            test -s "$APP_DIR/package.json"
+            test -s "$APP_DIR/loader.cjs"
             cd "$APP_DIR"
             npm install --omit=dev --legacy-peer-deps
             touch "$APP_DIR/tmp/restart.txt"
