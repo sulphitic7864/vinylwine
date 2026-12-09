@@ -12,7 +12,7 @@ import publicRoutes from "./routes/public.router.js";
 import { initializeDatabase } from "./services/database.service.js";
 
 const app = express();
-const port = 8080;
+const port = 8080; 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const uploadDirectory = path.join(__dirname, "uploads");
 const allowedOrigins = new Set(
