@@ -1,0 +1,60 @@
+# Vinyl Wine cPanel deployment
+
+The GitHub Actions workflow deploys the `main` branch only, using SSH/SCP. Its cPanel document roots must match the domains shown in the hosting control panel:
+
+| Domain | cPanel document root | Project |
+|---|---|---|
+| `admin.sipspinsavor.com` | `/admin` | Admin React app |
+| `api.sipspinsavor.com` | `/api` | Express API |
+| `dev.sipspinsavor.com` | `/dev` | Public React website |
+
+The workflow deploys these folders under the cPanel account home directory. It does not deploy to another branch or domain.
+
+## GitHub Actions configuration
+
+Add these repository variables:
+
+| Variable | Value |
+|---|---|
+| `SSH_HOST` | The cPanel server's SSH hostname or IP address |
+| `CPANEL_HOME` | Absolute cPanel account home path, such as `/home/accountname`; do not add a trailing slash |
+
+Add these repository secrets:
+
+| Secret | Value |
+|---|---|
+| `SSH_USERNAME` | The cPanel SSH account username |
+| `SSH_PRIVATE_KEY` | Full private key whose public key is authorized for this cPanel account |
+
+Use Created a main-only GitHub Actions workflow for the screenshot’s cPanel mapping:
+
+admin.sipspinsavor.com → /admin
+api.sipspinsavor.com → /api
+dev.sipspinsavor.com → /dev
+It deploys only changed projects on pushes to main; manual runs deploy all three and are gated to main. Setup instructions are in DEPLOYMENT.md, with the production notes updated in README.md.
+
+the Wine site's own authorized key and server details; do not copy credentials from another project. The SSH service must be reachable on port 22. Never put a private key, database password, JWT secret, or `.env` file in the repository.
+
+Pushes to `main` deploy only projects with changed files. Changes under `.github/workflows/` deploy all three projects. **Actions > Deploy Vinyl Wine to cPanel (main only) > Run workflow** deploys all three projects; confirm the selected branch is `main`.
+
+## cPanel setup
+
+1. Create the three domains/subdomains and set their document roots to `/admin`, `/api`, and `/dev` respectively.
+2. Enable HTTPS for all three domains.
+3. In **Setup Node.js App**, create the API application with application root `/api`, Node.js 20, and startup file `index.js`. The workflow expects cPanel's Node environment under `~/nodevenv/api`.
+4. Configure the server-side `$CPANEL_HOME/api/.env` with the database credentials and a unique `JWT_SECRET`. Set:
+
+   ```text
+   FRONTEND_ORIGINS=https://admin.sipspinsavor.com,https://dev.sipspinsavor.com
+   ```
+
+   Keep this file on the server. The workflow excludes it, the API's `uploads/` directory, and `node_modules` from backend deployment. Ensure `uploads/` remains writable and backed up.
+5. Ensure the API application can initialize the database and that cPanel's Node environment has the required dependencies. The deployment installs production dependencies and touches `tmp/restart.txt` after uploading.
+
+The admin and website builds use:
+
+```text
+VITE_API_URL=https://api.sipspinsavor.com/api
+```
+
+The workflow adds an Apache `.htaccess` history fallback to each React build so direct navigation to client-side routes continues to work.

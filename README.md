@@ -52,10 +52,11 @@ Set `VITE_API_URL` in `web/.env` and `admin/.env` when the API is hosted elsewhe
 
 ## Production and security
 
-- Configure database credentials, the JWT secret, and allowed origins as hosting secrets; never expose them in Vite environment variables.
+- Configure database credentials and the JWT secret in the API's server environment; set the exact allowed frontend origins there. Never expose secrets in Vite environment variables.
 - Use a unique random JWT secret, HTTPS, a least-privilege MySQL account, regular database backups, and a persistent upload volume (or replace local uploads with managed object storage).
-- Serve `web/dist` and `admin/dist` from separate origins and configure history-API fallback to each `index.html`. The admin app should be hosted on a restricted admin origin.
-- Point `VITE_API_URL` at the production API and set the API's `FRONTEND_ORIGINS` allowlist to both exact site origins.
+- The main-only cPanel workflow deploys `admin/` to `admin.sipspinsavor.com`, `backend/` to `api.sipspinsavor.com`, and `web/` to `dev.sipspinsavor.com`; configure the matching document roots in cPanel.
+- The admin and public builds use `VITE_API_URL=https://api.sipspinsavor.com/api`. Allow only `https://admin.sipspinsavor.com` and `https://dev.sipspinsavor.com` in the API's `FRONTEND_ORIGINS`.
+- Configure GitHub Actions and cPanel as described in [`.github/DEPLOYMENT.md`](.github/DEPLOYMENT.md).
 - The API rate-limits sign-in and public forms, validates inputs, stores passwords as a bcrypt hash, uses expiring signed admin tokens, and only accepts image uploads in supported formats.
 
 The live site uses a Flodesk signup form. This rebuild records newsletter signups in MySQL but does not yet sync them to Flodesk or send campaigns; connect and verify the client's Flodesk account before launch. Membership, tour, and reservation forms collect requests for administrator follow-up and do not process payments or confirm bookings. No booking-vendor credentials or unpublished WordPress pages were available, so confirm those with the client before launch. The API-backed inquiry inbox and editable event/content management are ready for deployment once production services are configured.
