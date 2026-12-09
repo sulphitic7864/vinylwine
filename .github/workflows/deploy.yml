@@ -51,9 +51,7 @@ jobs:
             if grep -q '^web/' <<<"$changed_files"; then web=true; fi
             if grep -q '^backend/' <<<"$changed_files"; then backend=true; fi
             if grep -q '^\.github/workflows/' <<<"$changed_files"; then
-              admin=true
               web=true
-              backend=true
             fi
           fi
 
@@ -186,19 +184,41 @@ jobs:
           RewriteRule . /index.html [L]
           EOF
 
-      - name: Upload website build
+      - name: Package website build
+        run: tar -czf "vinyl-web-${GITHUB_SHA}.tar.gz" -C web/dist .
+
+      - name: Upload website archive
         uses: appleboy/scp-action@v0.1.7
         with:
           host: 67.43.13.116
           username: ${{ secrets.SSH_USERNAME }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
-          source: "web/dist/*"
-          target: ${{ env.DEPLOY_TARGET }}
-          strip_components: 2
+          source: "vinyl-web-${{ github.sha }}.tar.gz"
+          target: /home/chamaines/
           overwrite: true
           timeout: 120s
           command_timeout: 120s
+
+      - name: Extract and verify website
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: 67.43.13.116
+          username: ${{ secrets.SSH_USERNAME }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: 22
+          timeout: 10m
+          command_timeout: 10m
+          script: |
+            set -eu
+            APP_DIR="/home/chamaines/dev"
+            ARCHIVE="/home/chamaines/vinyl-web-${{ github.sha }}.tar.gz"
+            mkdir -p "$APP_DIR"
+            tar -xzf "$ARCHIVE" -C "$APP_DIR"
+            rm -f "$ARCHIVE"
+            test -s "$APP_DIR/index.html"
+            test -d "$APP_DIR/assets"
+            echo "Website files verified in $APP_DIR"
 
   deploy-backend:
     name: Deploy API (/api)

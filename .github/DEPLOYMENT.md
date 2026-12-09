@@ -35,7 +35,7 @@ It deploys only changed projects on pushes to main; manual runs deploy all three
 
 the Wine site's own authorized key and server details; do not copy credentials from another project. The SSH service must be reachable on port 22. Never put a private key, database password, JWT secret, or `.env` file in the repository.
 
-Pushes to `main` deploy only projects with changed files. Changes under `.github/workflows/` deploy all three projects. **Actions > Deploy Vinyl Wine to cPanel (main only) > Run workflow** deploys all three projects; confirm the selected branch is `main`.
+Pushes to `main` deploy only projects with changed files. Changes under `.github/workflows/` trigger the website deployment only. **Actions > Deploy Vinyl Wine to cPanel (main only) > Run workflow** deploys all three projects; confirm the selected branch is `main`.
 
 ## cPanel setup
 
@@ -57,4 +57,4 @@ The admin and website builds use:
 VITE_API_URL=https://api.sipspinsavor.com/api
 ```
 
-The workflow adds an Apache `.htaccess` history fallback to each React build so direct navigation to client-side routes continues to work.
+The workflow adds an Apache `.htaccess` history fallback to each React build so direct navigation to client-side routes continues to work. The website build is packaged, uploaded to the account home directory, extracted into `/home/chamaines/dev`, and checked for `index.html` and `assets/` before the web deployment succeeds.
