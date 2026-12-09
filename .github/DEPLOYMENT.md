@@ -12,14 +12,14 @@ The workflow deploys these folders under the cPanel account home directory. It d
 
 ## GitHub Actions configuration
 
-Add these repository variables:
+The SSH host and cPanel account home are configured directly in the workflow:
 
-| Variable | Value |
+| Setting | Value |
 |---|---|
-| `SSH_HOST` | The cPanel server's SSH hostname or IP address |
-| `CPANEL_HOME` | Absolute cPanel account home path, such as `/home/accountname`; do not add a trailing slash |
+| SSH host | `67.43.13.116` |
+| cPanel home | `/home/chamaines` |
 
-Add these repository secrets:
+Only these two repository secrets are required. Add them under **Repository Settings > Secrets and variables > Actions > Secrets**:
 
 | Secret | Value |
 |---|---|
@@ -42,7 +42,7 @@ Pushes to `main` deploy only projects with changed files. Changes under `.github
 1. Create the three domains/subdomains and set their document roots to `/admin`, `/api`, and `/dev` respectively.
 2. Enable HTTPS for all three domains.
 3. In **Setup Node.js App**, create the API application with application root `/api`, Node.js 20, and startup file `index.js`. The workflow expects cPanel's Node environment under `~/nodevenv/api`.
-4. Configure the server-side `$CPANEL_HOME/api/.env` with the database credentials and a unique `JWT_SECRET`. Set:
+4. Configure the server-side `/home/chamaines/api/.env` with the database credentials and a unique `JWT_SECRET`. Set:
 
    ```text
    FRONTEND_ORIGINS=https://admin.sipspinsavor.com,https://dev.sipspinsavor.com

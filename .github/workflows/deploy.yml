@@ -73,33 +73,18 @@ jobs:
        needs.detect-changes.outputs.backend == 'true')
     runs-on: ubuntu-latest
     env:
-      SSH_HOST: ${{ vars.SSH_HOST }}
       SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
       SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-      CPANEL_HOME: ${{ vars.CPANEL_HOME }}
     steps:
       - name: Check required settings
         shell: bash
         run: |
-          for name in SSH_HOST SSH_USERNAME SSH_PRIVATE_KEY CPANEL_HOME; do
+          for name in SSH_USERNAME SSH_PRIVATE_KEY; do
             if [[ -z "${!name}" ]]; then
-              echo "::error::Configure $name in GitHub Actions variables or secrets as documented in .github/DEPLOYMENT.md."
+              echo "::error::Missing $name. Add it as a repository Actions secret in Settings > Secrets and variables > Actions."
               exit 1
             fi
           done
-
-          case "$CPANEL_HOME" in
-            /*) ;;
-            *)
-              echo "::error::CPANEL_HOME must be an absolute cPanel account home path, such as /home/accountname."
-              exit 1
-              ;;
-          esac
-
-          if [[ "$CPANEL_HOME" == */ ]]; then
-            echo "::error::CPANEL_HOME must not end with a slash."
-            exit 1
-          fi
 
   deploy-admin:
     name: Build and deploy admin (/admin)
@@ -108,14 +93,14 @@ jobs:
     runs-on: ubuntu-latest
     env:
       VITE_API_URL: https://api.sipspinsavor.com/api
-      DEPLOY_TARGET: ${{ vars.CPANEL_HOME }}/admin/
+      DEPLOY_TARGET: /home/chamaines/admin/
     steps:
       - uses: actions/checkout@v4
 
       - name: Test SSH connection
         uses: appleboy/ssh-action@v1.2.2
         with:
-          host: ${{ vars.SSH_HOST }}
+          host: 67.43.13.116
           username: ${{ secrets.SSH_USERNAME }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
@@ -145,7 +130,7 @@ jobs:
       - name: Upload admin build
         uses: appleboy/scp-action@v0.1.7
         with:
-          host: ${{ vars.SSH_HOST }}
+          host: 67.43.13.116
           username: ${{ secrets.SSH_USERNAME }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
@@ -167,14 +152,14 @@ jobs:
     runs-on: ubuntu-latest
     env:
       VITE_API_URL: https://api.sipspinsavor.com/api
-      DEPLOY_TARGET: ${{ vars.CPANEL_HOME }}/dev/
+      DEPLOY_TARGET: /home/chamaines/dev/
     steps:
       - uses: actions/checkout@v4
 
       - name: Test SSH connection
         uses: appleboy/ssh-action@v1.2.2
         with:
-          host: ${{ vars.SSH_HOST }}
+          host: 67.43.13.116
           username: ${{ secrets.SSH_USERNAME }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
@@ -204,7 +189,7 @@ jobs:
       - name: Upload website build
         uses: appleboy/scp-action@v0.1.7
         with:
-          host: ${{ vars.SSH_HOST }}
+          host: 67.43.13.116
           username: ${{ secrets.SSH_USERNAME }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
@@ -251,12 +236,12 @@ jobs:
       - name: Upload backend package
         uses: appleboy/scp-action@v0.1.7
         with:
-          host: ${{ vars.SSH_HOST }}
+          host: 67.43.13.116
           username: ${{ secrets.SSH_USERNAME }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
           source: "vinyl-backend-${{ github.sha }}.tar.gz"
-          target: ${{ vars.CPANEL_HOME }}/
+          target: /home/chamaines/
           overwrite: true
           timeout: 120s
           command_timeout: 120s
@@ -264,7 +249,7 @@ jobs:
       - name: Install dependencies and restart API
         uses: appleboy/ssh-action@v1.2.2
         with:
-          host: ${{ vars.SSH_HOST }}
+          host: 67.43.13.116
           username: ${{ secrets.SSH_USERNAME }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
@@ -272,8 +257,8 @@ jobs:
           command_timeout: 10m
           script: |
             set -eu
-            APP_DIR="${{ vars.CPANEL_HOME }}/api"
-            ARCHIVE="${{ vars.CPANEL_HOME }}/vinyl-backend-${{ github.sha }}.tar.gz"
+            APP_DIR="/home/chamaines/api"
+            ARCHIVE="/home/chamaines/vinyl-backend-${{ github.sha }}.tar.gz"
             NODE_ENV_DIR="$HOME/nodevenv/api"
             ACTIVATE="$(find "$NODE_ENV_DIR" -maxdepth 4 -type f -name activate 2>/dev/null | sort -V | tail -n 1)"
 
