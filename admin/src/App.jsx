@@ -273,7 +273,7 @@ function Inquiries({ setMessage, onChange }) {
 
 function Subscribers() {
   const [items, setItems] = useState([]);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(""); 
   useEffect(() => { request("/admin/subscribers").then(setItems).catch((cause) => setError(cause.message)); }, []);
   return <div className="border border-line bg-white p-[25px] max-[600px]:p-4"><div className="mb-5 flex items-center justify-between gap-[15px]"><div><p className="mb-[7px] font-mono text-[9px] uppercase tracking-[0.16em] text-[#9b875c]">STAY IN TOUCH</p><h2 className="m-0 font-display text-[25px] font-normal">Email subscribers</h2></div></div>
     <p className="text-[13px] leading-[1.7] text-[#77736a]">People who opted in to receive marketing emails. Export this list from your database when needed.</p>
