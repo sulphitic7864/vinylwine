@@ -1,12 +1,12 @@
 # Vinyl Wine cPanel deployment
 
-The GitHub Actions workflow deploys the `main` branch only, using SSH/SCP. Its cPanel document roots must match the domains shown in the hosting control panel:
+The GitHub Actions workflow deploys the `main` branch only, using SSH/SCP. Vite builds the public and admin React apps into `dist/`; the workflow verifies these directories before upload. Its cPanel document roots must match the domains shown in the hosting control panel:
 
-| Domain | cPanel document root | Project |
-|---|---|---|
-| `admin.sipspinsavor.com` | `/admin` | Admin React app |
-| `api.sipspinsavor.com` | `/api` | Express API |
-| `dev.sipspinsavor.com` | `/dev` | Public React website |
+| Application | Build output | cPanel destination | Domain |
+|---|---|---|---|
+| Public website | `web/dist/` | `/home/chamaines/dev/` | `dev.sipspinsavor.com` |
+| Admin panel | `admin/dist/` | `/home/chamaines/admin/` | `admin.sipspinsavor.com` |
+| Express API | Backend files (excluding `.env`, `uploads/`, and `node_modules/`) | `/home/chamaines/api/` | `api.sipspinsavor.com` |
 
 The workflow deploys these folders under the cPanel account home directory. It does not deploy to another branch or domain.
 

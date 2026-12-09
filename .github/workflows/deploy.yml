@@ -110,11 +110,20 @@ jobs:
           cache: npm
           cache-dependency-path: admin/package-lock.json
 
-      - name: Build admin
+      - name: Install Admin Dependencies
+        working-directory: admin
+        run: npm ci
+
+      - name: Build Admin
+        working-directory: admin
+        run: npm run build
+
+      - name: Verify Admin Build
+        run: ls -la admin/dist
+
+      - name: Configure Admin Route Fallback
         working-directory: admin
         run: |
-          npm ci
-          npm run build
           cat > dist/.htaccess <<'EOF'
           Options -MultiViews
           RewriteEngine On
@@ -169,11 +178,20 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
 
-      - name: Build website
+      - name: Install Web Dependencies
+        working-directory: web
+        run: npm ci
+
+      - name: Build Web
+        working-directory: web
+        run: npm run build
+
+      - name: Verify Web Build
+        run: ls -la web/dist
+
+      - name: Configure Web Route Fallback
         working-directory: web
         run: |
-          npm ci
-          npm run build
           cat > dist/.htaccess <<'EOF'
           Options -MultiViews
           RewriteEngine On
