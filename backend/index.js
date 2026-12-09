@@ -19,7 +19,7 @@ const allowedOrigins = new Set(
   (process.env.FRONTEND_ORIGINS || "http://localhost:5173,http://localhost:5174,http://127.0.0.1:5173,http://127.0.0.1:5174")
     .split(",")
     .map((origin) => origin.trim())
-    .filter(Boolean) 
+    .filter(Boolean)
 );
 
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
