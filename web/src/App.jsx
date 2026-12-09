@@ -516,7 +516,7 @@ function WineClubPage() {
       ]
     },
     {
-      label: "Most Popular · The Nostalgist",
+      label: "Most Popular — The Nostalgist",
       headline: "You're not just a member. You're part of Vinyl.",
       price: "$149",
       intro: "Three bottles, two tastings, and insider access that makes Vinyl your kind of place. For those who believe every bottle tells a story — and every month adds a chapter.",
@@ -575,17 +575,19 @@ function WineClubPage() {
           <p className="mb-8 mt-0 max-w-[700px] text-[13px] font-light leading-[1.85] text-[#f5f2ec99]">Both tiers offer curated bottles from small and micro producers with a deep emphasis on Old World wines. Choose the depth that's right for you.</p>
           <div className="grid grid-cols-2 gap-[2px] overflow-hidden rounded-[12px] border border-[#d9d4ca] bg-[#d9d4ca] max-[760px]:grid-cols-1">
             {tierData.map((tier, index) => <article key={tier.label} className={`flex flex-col p-[clamp(28px,4.7vw,48px)] ${index === 0 ? "bg-[#f5f2ec] text-[#211f1a]" : "bg-[#0d0a05] text-[#f5f2ec]"}`}>
-              <div className={`mb-4 [font-family:var(--club-mono)] text-[9px] uppercase tracking-[.14em] ${index === 0 ? "text-[#84602f]" : "text-[#c28a37]"}`}>{tier.label}</div>
+              <div className={index === 1 ? "mb-4 inline-block w-fit rounded-full bg-[#ba751733] px-3 py-1 [font-family:var(--club-mono)] text-[10px] font-light uppercase leading-[normal] tracking-[.14em] text-[#ef9f27]" : "mb-4 [font-family:var(--club-mono)] text-[9px] uppercase tracking-[.14em] text-[#84602f]"}>{tier.label}</div>
               <h3 className="mb-4 mt-0 min-h-[66px] max-w-[360px] [font-family:var(--serif-display)] text-[25px] font-normal leading-[1.28]">{tier.headline}</h3>
               <div className="[font-family:var(--serif-display)] text-[36px] leading-none">{tier.price} <small className={`[font-family:var(--club-mono)] text-[10px] ${index === 0 ? "text-[#766f65]" : "text-[#f5f2ec80]"}`}>/ month</small></div>
               <p className={`mb-5 mt-4 border-b pb-5 text-[12px] font-light leading-[1.8] ${index === 0 ? "border-[#ded9cf] text-[#6a645a]" : "border-[#f5f2ec24] text-[#f5f2ec99]"}`}>{tier.intro}</p>
               <ul className={`mb-7 mt-0 flex-1 list-none p-0 [&_li]:relative [&_li]:border-b [&_li]:py-[11px] [&_li]:pl-5 [&_li]:text-[11px] [&_li]:leading-[1.5] [&_li]:before:absolute [&_li]:before:left-0 [&_li]:before:content-['—'] ${index === 0 ? "[&_li]:border-[#ebe7de] [&_li]:text-[#504b42] [&_li]:before:text-[#b28b49]" : "[&_li]:border-[#f5f2ec1f] [&_li]:text-[#f5f2ecb8] [&_li]:before:text-[#c28a37]"}`}>
                 {tier.features.map(([title, detail]) => <li key={title}>
                   <span>{title}</span>
-                  {detail && <span className={`mt-1 block text-[10px] leading-[1.6] ${index === 0 ? "text-[#766f65]" : "text-[#f5f2ec80]"}`}>{detail}</span>}
+                  {detail && <span className={detail === "$15 Corkage Fee Waived"
+                    ? `mt-[5px] inline-flex items-center rounded-full px-[10px] py-1 [font-family:var(--club-mono)] text-[10px] font-light uppercase leading-[1.55] tracking-[.12em] ${index === 0 ? "bg-[#faeeda] text-[#633806]" : "bg-[#ba751726] text-[#ef9f27]"}`
+                    : `mt-1 block text-[10px] leading-[1.6] ${index === 0 ? "text-[#766f65]" : "text-[#f5f2ec80]"}`}>{detail}</span>}
                 </li>)}
               </ul>
-              <a className={`${button} w-full ${index === 0 ? "border-transparent bg-[#171512] text-[#f5f2ec] hover:bg-[#4a3e2c]" : "border-[#8c642b] bg-[#8d5818] text-[#fbf2df] hover:bg-[#a56a1c]"}`} href="#join">Join {index === 0 ? "The Novice" : "The Nostalgist"} <span aria-hidden="true">→</span></a>
+              <a className={`${button} w-full border-[#8c642b] bg-[#8d5818] text-[#fbf2df]! hover:bg-[#a56a1c]`} href="#join">Join {index === 0 ? "The Novice" : "The Nostalgist"} <span aria-hidden="true">→</span></a>
             </article>)}
           </div>
         </div>
@@ -595,12 +597,12 @@ function WineClubPage() {
           <img className="absolute inset-0 h-full w-full object-cover object-center" src={image.bubbles} alt="A sparkling wine being poured" loading="lazy" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0d0a05dd] via-[#0d0a0540] to-transparent" />
           <div className="absolute bottom-8 left-9 z-10">
-            <h2 className="m-0 [font-family:var(--serif-display)] text-[32px] font-normal">Bubbles <em>Drop</em></h2>
+            <h2 className="m-0 [font-family:var(--serif-display)] text-[28px] font-light leading-[normal]">Bubbles <em className="text-[#ef9f27]">Drop</em></h2>
             <p className="mb-0 mt-2 [font-family:var(--club-mono)] text-[9px] uppercase tracking-[.14em] text-[#f5f2ecb0]">Champagne &amp; Sparkling Wine</p>
           </div>
         </div>
         <div className="flex flex-col justify-center px-[clamp(30px,5vw,58px)] py-12">
-          <div className={kicker}>Add-On · Any Tier</div>
+          <div className="mb-5 flex items-center gap-[14px] [font-family:var(--club-mono)] text-[10px] font-light uppercase leading-[normal] tracking-[.2em] text-[#fac775a6] [&::before]:[content:''] [&::before]:h-[.5px] [&::before]:w-5 [&::before]:shrink-0 [&::before]:bg-[#fac77580]">Add-On · Any Tier</div>
           <h3 className="mb-4 mt-0 [font-family:var(--serif-display)] text-[clamp(27px,3vw,36px)] font-normal leading-[1.15]">Not an afterthought. A <em>considered pour</em>.</h3>
           <p className="mb-3 mt-0 text-[12px] font-light leading-[1.8] text-[#f5f2ecb0]">Each month our sommelier selects a single Champagne or sparkling wine from a grower, cooperative, or small house we believe in. These are bottles with a point of view.</p>
           <p className="mb-7 mt-0 text-[12px] font-light leading-[1.8] text-[#f5f2ec80]">Grower Champagnes. Pét-nats from unexpected places. Blanc de blancs that belong on a turntable. We curate with the same rigor as the main club — we're just adding more carbonation.</p>
@@ -618,9 +620,9 @@ function WineClubPage() {
           <circle cx="720" cy="300" r="120" fill="none" stroke="#98713a" strokeOpacity=".43" />
         </svg>
         <div className="relative z-10 max-w-[650px]">
-          <div className={kicker}>Vinyl Community</div>
-          <h2 className="mb-4 mt-0 [font-family:var(--serif-display)] text-[clamp(36px,4vw,48px)] font-normal">Vinyl <em>Wine Tours</em></h2>
-          <p className="mx-auto mb-7 mt-0 max-w-[590px] text-[13px] font-light leading-[1.8] text-[#f5f2ecb0]">Immersive, curated, 5-star travel through the world's greatest wine regions. Private tastings, exceptional meals, and insider access led by our Sommelier and Founder Chamaine.</p>
+          <div className="mb-5 flex items-center justify-center gap-[14px] [font-family:var(--club-mono)] text-[10px] font-light uppercase leading-[normal] tracking-[.22em] text-[#fac77599] [&::before]:[content:''] [&::before]:h-[.5px] [&::before]:w-6 [&::before]:shrink-0 [&::before]:bg-[#fac77580] [&::after]:[content:''] [&::after]:h-[.5px] [&::after]:w-6 [&::after]:shrink-0 [&::after]:bg-[#fac77580]">Vinyl Community</div>
+          <h2 className="mb-6 mt-0 [font-family:var(--serif-display)] text-[clamp(36px,4vw,48px)] font-light leading-[1.1]">Vinyl <em className="text-[#ef9f27]">Wine Tours</em></h2>
+          <p className="mx-auto mb-7 mt-0 max-w-[590px] text-[14px] font-light leading-[1.8] text-[#f5f2ecbf]">Immersive, curated, 5-star travel through the world's greatest wine regions. Private tastings, exceptional meals, and insider access led by our Sommelier and Founder Chamaine.</p>
           <Link className={`${button} border-[#a9762f] bg-[#8d5818] text-[#fbf2df] hover:bg-[#a56a1c]`} to="/wine-tours/">Explore Wine Tours <span aria-hidden="true">→</span></Link>
         </div>
       </section>
