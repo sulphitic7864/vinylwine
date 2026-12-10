@@ -34,6 +34,63 @@ function parseNavigation(value, fallback) {
   return links.length ? links : fallback;
 }
 
+const contactSocialNetworks = [
+  { key: "instagramUrl", platform: "instagram", label: "Instagram", domains: ["instagram.com"] },
+  { key: "facebookUrl", platform: "facebook", label: "Facebook", domains: ["facebook.com"] },
+  { key: "youtubeUrl", platform: "youtube", label: "YouTube", domains: ["youtube.com", "youtu.be"] },
+  { key: "tiktokUrl", platform: "tiktok", label: "TikTok", domains: ["tiktok.com"] },
+  { key: "threadsUrl", platform: "threads", label: "Threads", domains: ["threads.com", "threads.net"] }
+];
+
+function getContactSocialLinks(content) {
+  return contactSocialNetworks.flatMap((network) => {
+    const value = typeof content?.[network.key] === "string" ? content[network.key].trim() : "";
+    if (!value) return [];
+    let url;
+    try {
+      url = new URL(/^https?:\/\//i.test(value) ? value : `https://${value}`);
+    } catch {
+      return [];
+    }
+    const hostname = url.hostname.toLowerCase();
+    const validHost = network.domains.some((domain) => hostname === domain || hostname.endsWith(`.${domain}`));
+    if (url.protocol !== "https:" || url.username || url.password || url.port || !validHost) return [];
+    return [{ ...network, href: url.href }];
+  });
+}
+
+function ContactSocialIcon({ platform }) {
+  if (platform === "instagram") {
+    return <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="18" cy="6.5" r="1" fill="currentColor" stroke="none" />
+    </svg>;
+  }
+  if (platform === "facebook") {
+    return <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.4-.1-2.7-.1-2.7 0-4.5 1.6-4.5 4.5V10H7v3h2.6v8h3.9Z" />
+    </svg>;
+  }
+  if (platform === "youtube") {
+    return <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12s0 3.7.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12s0-3.7-.5-5.8Z" />
+      <path fill="#f5f2ec" d="M9.8 8.5v7l5.7-3.5-5.7-3.5Z" />
+    </svg>;
+  }
+  if (platform === "tiktok") {
+    return <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M19.6 6.2a5.5 5.5 0 0 1-3.3-2.7V3h-3.5v12.7a2.1 2.1 0 1 1-2.1-2.1c.4 0 .7.1 1 .3v-3.6a5.6 5.6 0 1 0 4.6 5.5V9.1a8.6 8.6 0 0 0 5.1 1.7V7.4a5.5 5.5 0 0 1-1.8-.5Z" />
+    </svg>;
+  }
+  if (platform === "threads") {
+    return <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M19 9c-.6-3.2-2.9-5.2-6.8-5.2-4.7 0-7.2 3.1-7.2 8.2 0 5.1 2.4 8.2 7.1 8.2 3.8 0 6-1.8 6-4.9 0-2.6-1.5-4-4.2-4-2.1 0-3.3.9-3.3 2.3 0 1 .8 1.7 1.9 1.7 1.5 0 2.4-1.1 2.4-2.7 0-2-1.1-3.1-2.9-3.1" />
+    </svg>;
+  }
+  return null;
+}
+
 function usePage(slug) {
   const [page, setPage] = useState(pages[slug]);
   const [error, setError] = useState("");
@@ -534,23 +591,30 @@ function StoryPage({ slug, children }) {
         </div>
       </section>
       {!isReservationsPage && content.image && <img className={"page-image [display:block] [width:min(1100px,_86vw)] [max-height:510px] [margin:15px_auto_55px] [object-fit:cover]"} src={content.image} alt="" />}
-      {children}
+      {typeof children === "function" ? children(content) : children}
     </main>
   </Layout>;
 }
 
 function ContactPage() {
-  return <StoryPage slug="contact-us"><section className="contact-layout mx-auto mt-[80px] grid w-[min(960px,86vw)] grid-cols-[280px_minmax(0,1fr)] items-start gap-[80px] max-[1000px]:grid-cols-[250px_minmax(0,1fr)] max-[1000px]:gap-[50px] max-[760px]:grid-cols-1 max-[760px]:gap-10">
+  return <StoryPage slug="contact-us">{(content) => {
+    const socialLinks = getContactSocialLinks(content);
+    return <section className="contact-layout mx-auto mt-[80px] grid w-[min(960px,86vw)] grid-cols-[280px_minmax(0,1fr)] items-start gap-[80px] max-[1000px]:grid-cols-[250px_minmax(0,1fr)] max-[1000px]:gap-[50px] max-[760px]:grid-cols-1 max-[760px]:gap-10">
     <div className="contact-details flex flex-col gap-[30px] [&_article]:grid [&_article]:gap-0 [&_article]:bg-transparent [&_article]:p-0 [&_article>span]:mb-[13px] [&_article>span]:[color:#84785f] [&_article>span]:[font:10px_var(--mono)] [&_article>span]:[letter-spacing:.13em] [&_article>span]:[text-transform:uppercase] [&_article_p]:m-0 [&_article_p]:[font-family:var(--serif-display)] [&_article_p]:[color:#514c43] [&_article_p]:text-[14px] [&_article_p]:leading-[1.8] [&_article_a]:[font-family:var(--serif-display)] [&_article_a]:[color:#514c43] [&_article_a]:text-[14px] [&_article_a]:leading-[1.8] [&_article_a]:no-underline max-[760px]:gap-6">
       <article><span>Location</span><p>2350 Saratoga St #166<br />Alameda, CA 94501</p></article>
       <article><span>Hours</span><p>Mon: CLOSED<br />Tue - Thu: 5pm - 9pm<br />Fri: 4pm - 11pm<br />Sat: 2pm - 11pm<br />Sun: 1pm - 9pm</p></article>
       <article><span>Email</span><a className="transition-colors hover:!text-[#ba7517] focus-visible:!text-[#ba7517]" href="mailto:team@sipspinsavor.com">team@sipspinsavor.com</a></article>
-      <article><span>Follow</span><div className="grid"><a className="block border-b border-[#e1ddd5] py-2" href="https://www.instagram.com/vinylwinebar" target="_blank" rel="noreferrer">Instagram</a><a className="block border-b border-[#e1ddd5] py-2" href="https://www.facebook.com/vinylwinebar" target="_blank" rel="noreferrer">Facebook</a></div></article>
+      {socialLinks.length > 0 && <article><span>Follow</span><div className="flex items-center gap-2.5">
+        {socialLinks.map(({ platform, label, href }) => <a key={platform} className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#d8d0c4] bg-[#faf8f3] text-[#514c43] shadow-[0_2px_8px_rgba(28,24,17,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ba7517] hover:bg-[#ba7517] hover:!text-[#171512] hover:shadow-[0_6px_14px_rgba(186,117,23,0.24)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ba7517]" href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}>
+          <ContactSocialIcon platform={platform} />
+        </a>)}
+      </div></article>}
     </div>
     <div className="contact-inquiry [&_form]:gap-[18px] [&_form_h3]:mb-0 [&_form_h3]:mt-0 [&_form_h3]:border-b [&_form_h3]:border-[#e1ddd5] [&_form_h3]:pb-[13px] [&_form_h3]:[font-family:var(--club-mono)] [&_form_h3]:text-[9px] [&_form_h3]:font-normal [&_form_h3]:uppercase [&_form_h3]:tracking-[.2em] [&_form_h3]:text-[#887b64] [&_form_label]:gap-[6px] [&_form_label]:[font-family:var(--club-mono)] [&_form_label]:text-[9px] [&_form_label]:font-light [&_form_label]:uppercase [&_form_label]:tracking-[.07em] [&_form_label.contact-subfield]:gap-2 [&_form_label.contact-subfield]:[font-family:var(--club-sans)] [&_form_label.contact-subfield]:text-[9px] [&_form_label.contact-subfield]:font-normal [&_form_label.contact-subfield]:normal-case [&_form_label.contact-subfield]:tracking-normal [&_form_input]:h-[46px] [&_form_textarea]:min-h-[211px] [&_form_button]:min-h-[45px] [&_form_button]:w-full [&_form_button]:justify-self-stretch [&_form_.contact-comments-help]:normal-case [&_form_.contact-comments-count]:normal-case">
       <InquiryForm />
     </div>
-  </section></StoryPage>;
+    </section>;
+  }}</StoryPage>;
 }
 
 function WineClubPage() {

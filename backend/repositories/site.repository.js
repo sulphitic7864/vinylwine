@@ -1,4 +1,14 @@
 import pool from "../config/db.config.js";
+import { defaultPages } from "../config/defaultPages.js";
+
+const defaultContentBySlug = new Map(defaultPages.map(({ slug, content }) => [slug, content]));
+
+function withDefaultContent(page) {
+  if (!page) return null;
+  const parsedContent = typeof page.content === "string" ? JSON.parse(page.content) : page.content;
+  const content = parsedContent && typeof parsedContent === "object" && !Array.isArray(parsedContent) ? parsedContent : {};
+  return { ...page, content: { ...(defaultContentBySlug.get(page.slug) || {}), ...content } };
+}
 
 export async function findAdminByEmail(email) {
   const [rows] = await pool.execute(
@@ -13,14 +23,14 @@ export async function findPage(slug) {
     "SELECT slug, title, meta_description AS metaDescription, content FROM site_pages WHERE slug = ?",
     [slug]
   );
-  return rows[0] || null;
+  return withDefaultContent(rows[0] || null);
 }
 
 export async function listPages() {
   const [rows] = await pool.execute(
     "SELECT slug, title, meta_description AS metaDescription, content, updated_at AS updatedAt FROM site_pages ORDER BY slug"
   );
-  return rows;
+  return rows.map(withDefaultContent);
 }
 
 export async function upsertPage(slug, title, metaDescription, content) {

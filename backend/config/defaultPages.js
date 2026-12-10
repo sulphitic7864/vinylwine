@@ -55,7 +55,12 @@ export const defaultPages = [
     content: {
       eyebrow: "Vinyl Wine Bar & Shop",
       headline: "Get in Touch",
-      intro: "We’d love to hear from you — whether it’s a question, a reservation, or just to say hello."
+      intro: "We’d love to hear from you — whether it’s a question, a reservation, or just to say hello.",
+      instagramUrl: "https://www.instagram.com/vinylwinebar",
+      facebookUrl: "https://www.facebook.com/vinylwinebar",
+      youtubeUrl: "",
+      tiktokUrl: "",
+      threadsUrl: "https://www.threads.com/@vinylwinebar"
     }
   },
   {
