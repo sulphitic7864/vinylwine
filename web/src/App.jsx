@@ -5,7 +5,6 @@ import { pages } from "./content.js";
 
 const image = {
   hero: "https://sipspinsavor.com/wp-content/themes/vinyl-theme/images/hero-cheers.webp",
-  record: "/favicon.jfif",
   logo: "/vinyl-logo-gold.webp",
   system: "https://sipspinsavor.com/wp-content/themes/vinyl-theme/images/kenwood-speaker.webp",
   crowd: "https://sipspinsavor.com/wp-content/themes/vinyl-theme/images/gallery-patron.webp",
@@ -533,7 +532,49 @@ function HomePage() {
     <main>
       {error && <p className={"inline-notice [color:#70685e] [font-size:14px] [padding:12px] [background:#ece5d7]"} role="status">Displaying saved site content. The live content service is unavailable: {error}</p>}
       <section className={"home-hero [position:relative] [min-height:min(720px,_calc(100svh_-_88px))] [display:flex] [align-items:center] [color:#f5f2ec8c] [background-color:#211b15] [background-size:cover] [background-position:center] [&_h1]:[margin:27px_0_25px] [&_h1]:[font:400_clamp(58px,_8.2vw,_112px)/.93_var(--serif)] [&_h1_em]:[display:block] [&_h1_em]:[font-weight:400] [&_h1_span]:[display:block] [&_h1_span]:[margin-top:12px] [&_h1_span]:[font:400_clamp(14px,_1.65vw,_20px)_var(--mono)] [&_h1_span]:[letter-spacing:.2em] [&_h1_span]:[text-transform:uppercase] max-[900px]:[min-height:640px] max-[640px]:[min-height:620px] max-[640px]:[background-position:58%_center] max-[640px]:[&_h1]:[font-size:clamp(58px,_15vw,_84px)]"} style={{ minHeight: "min(720px, 100svh)", backgroundImage: `linear-gradient(90deg, rgba(15,13,11,.78), rgba(15,13,11,.30)), url("${content.heroImage || image.hero}")` }}>
-        <img className="pointer-events-none absolute right-[8vw] top-[39%] z-[1] w-[clamp(100px,18vw,220px)] -translate-y-1/2 object-contain mix-blend-screen animate-[spin_8s_linear_infinite] motion-reduce:animate-none max-[900px]:right-[6vw] max-[640px]:hidden" src={image.record} alt="" aria-hidden="true" />
+        <div className="pointer-events-none absolute right-[8vw] top-[39%] z-[1] aspect-square w-[clamp(100px,18vw,220px)] -translate-y-1/2 max-[900px]:right-[6vw] max-[640px]:hidden" aria-hidden="true">
+          <svg className="absolute inset-0 h-full w-full animate-[spin_8s_linear_infinite] motion-reduce:animate-none" viewBox="0 0 280 280">
+            <defs>
+              <radialGradient id="vinyl-record-fill" cx="42%" cy="35%" r="70%">
+                <stop offset="0" stopColor="#17130c" />
+                <stop offset="1" stopColor="#050505" />
+              </radialGradient>
+            </defs>
+            <circle cx="140" cy="140" r="126" fill="url(#vinyl-record-fill)" stroke="#bd963f" strokeOpacity=".8" strokeWidth="1.5" />
+            <g fill="none" stroke="#c6a04b">
+              <circle cx="140" cy="140" r="121" strokeOpacity=".75" />
+              <circle cx="140" cy="140" r="117" strokeOpacity=".38" />
+              <circle cx="140" cy="140" r="113" strokeOpacity=".72" />
+              <circle cx="140" cy="140" r="109" strokeOpacity=".36" />
+              <circle cx="140" cy="140" r="105" strokeOpacity=".68" />
+              <circle cx="140" cy="140" r="101" strokeOpacity=".34" />
+              <circle cx="140" cy="140" r="97" strokeOpacity=".65" />
+              <circle cx="140" cy="140" r="93" strokeOpacity=".32" />
+              <circle cx="140" cy="140" r="89" strokeOpacity=".62" />
+              <circle cx="140" cy="140" r="85" strokeOpacity=".3" />
+              <circle cx="140" cy="140" r="81" strokeOpacity=".6" />
+              <circle cx="140" cy="140" r="77" strokeOpacity=".28" />
+              <circle cx="140" cy="140" r="73" strokeOpacity=".58" />
+              <circle cx="140" cy="140" r="69" strokeOpacity=".27" />
+              <circle cx="140" cy="140" r="65" strokeOpacity=".55" />
+              <circle cx="140" cy="140" r="61" strokeOpacity=".26" />
+              <circle cx="140" cy="140" r="57" strokeOpacity=".52" />
+              <circle cx="140" cy="140" r="53" strokeOpacity=".25" />
+              <circle cx="140" cy="140" r="49" strokeOpacity=".5" />
+            </g>
+            <path d="M57 91a106 106 0 0 1 64-54" fill="none" stroke="#e1be61" strokeLinecap="round" strokeOpacity=".38" strokeWidth="2" />
+            <circle cx="140" cy="140" r="43" fill="#090807" stroke="#c5a04d" strokeWidth="1.5" />
+            <circle cx="140" cy="140" r="35" fill="none" stroke="#7d622a" strokeOpacity=".8" />
+            <circle cx="140" cy="140" r="7" fill="#c49a43" />
+            <circle cx="140" cy="140" r="2.5" fill="#090807" />
+          </svg>
+          <svg className="absolute inset-0 h-full w-full" viewBox="0 0 280 280">
+            <circle cx="178" cy="29" r="8" fill="#17130c" stroke="#d1ad5d" strokeWidth="2" />
+            <circle cx="178" cy="29" r="2.5" fill="#d1ad5d" />
+            <path d="M176 36 145 116" fill="none" stroke="#d1ad5d" strokeLinecap="round" strokeWidth="2.5" />
+            <path d="m145 116-5 12 7-1 5-10" fill="#b08b3d" stroke="#d1ad5d" strokeLinejoin="round" strokeWidth="1" />
+          </svg>
+        </div>
         <div className={"hero-content [width:min(680px,_87vw)] [padding:74px_0_90px] [margin-left:9vw] [&>_p]:[max-width:560px] [&>_p]:[margin:0_0_23px] [&>_p]:[color:#e6e1d8] [&>_p]:[font-size:15px] [&>_p]:[line-height:1.8] max-[900px]:[margin-left:7vw] max-[640px]:[padding:68px_0_80px] max-[640px]:[&>_p]:[font-size:13px]"}>
           <span className={"hero-location [font:400_10px_var(--mono)] [letter-spacing:.19em] [text-transform:uppercase] [color:#e6d5b6]"}>{content.eyebrow}</span>
           <h1><em className="[color:#ef9f27]">{content.headline}</em><span>{content.subheadline}</span></h1>
