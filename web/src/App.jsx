@@ -14,6 +14,7 @@ const image = {
   bubbles: "https://sipspinsavor.com/wp-content/themes/vinyl-theme/images/wine-tour-pour.webp",
   privateEvent: "https://sipspinsavor.com/wp-content/themes/vinyl-theme/images/food-tostada.webp"
 };
+const inquirySubmitClass = "button [min-height:48px] [display:inline-flex] [align-items:center] [justify-content:center] [gap:24px] [padding:0_21px] [border:1px_solid_transparent] [text-decoration:none] [font:500_10px_var(--mono)] [letter-spacing:.12em] [text-transform:uppercase] [cursor:pointer] [transition:background_.2s,_color_.2s,_border-color_.2s] [&_span]:[font-size:15px] [&:disabled]:[opacity:.6] [&:disabled]:[cursor:wait] button-dark [background:var(--ink)] [color:#f5f2ec8c] [&:hover]:[background:#ba7517] [&:hover]:[color:#171512]";
 const hours = [
   ["Monday", "CLOSED"], ["Tuesday", "5pm to 9pm"], ["Wednesday", "5pm to 9pm"],
   ["Thursday", "5pm to 9pm"], ["Friday", "4pm to 11pm"], ["Saturday", "2pm to 11pm"], ["Sunday", "1pm to 9pm"]
@@ -243,7 +244,7 @@ function Newsletter() {
       <label>Name<input name="name" autoComplete="name" placeholder="Your name" maxLength="160" /></label>
       <label>Email<input name="email" type="email" autoComplete="email" placeholder="you@email.com" required maxLength="254" /></label>
       <label className={"consent [&_input]:[margin-top:2px] [&_input]:[accent-color:#7a643d] [&_a]:[color:inherit]"}><input name="consent" type="checkbox" required /><span>I agree to receive marketing emails. <Link to="/privacy-policy/">Privacy policy</Link></span></label>
-      <button className={"button [min-height:48px] [display:inline-flex] [align-items:center] [justify-content:center] [gap:24px] [padding:0_21px] [border:1px_solid_transparent] [text-decoration:none] [font:500_10px_var(--mono)] [letter-spacing:.12em] [text-transform:uppercase] [cursor:pointer] [transition:background_.2s,_color_.2s,_border-color_.2s] [&_span]:[font-size:15px] [&:disabled]:[opacity:.6] [&:disabled]:[cursor:wait] button-dark [background:var(--ink)] [color:#f5f2ec8c] [&:hover]:[background:#4a3e2c]"} disabled={busy}>{busy ? "Sending…" : "Join the list"} <span aria-hidden="true">→</span></button>
+      <button className={inquirySubmitClass} disabled={busy}>{busy ? "Sending…" : "Join the list"} <span aria-hidden="true">→</span></button>
       {status && <p className={"form-status [grid-column:1/-1] [margin:0] [color:#51462f] [font-size:13px] [line-height:1.5]"} role="status">{status}</p>}
     </form>
   </section>;
@@ -418,7 +419,7 @@ function InquiryForm({ type = "contact" }) {
     {!isReservation && !isClub && !isTour && !isSelector && <label>{isEvent ? "Tell us about your event" : "Comments"} <b>(Required)</b>
       <textarea name="message" rows="5" maxLength={isEvent ? 2000 : 600} required placeholder={isEvent ? "A little about what you're envisioning — vibe, format, any special requests." : "Please let us know what's on your mind."} />
     </label>}
-    <button className={"button [min-height:48px] [display:inline-flex] [align-items:center] [justify-content:center] [gap:24px] [padding:0_21px] [border:1px_solid_transparent] [text-decoration:none] [font:500_10px_var(--mono)] [letter-spacing:.12em] [text-transform:uppercase] [cursor:pointer] [transition:background_.2s,_color_.2s,_border-color_.2s] [&_span]:[font-size:15px] [&:disabled]:[opacity:.6] [&:disabled]:[cursor:wait] button-dark [background:var(--ink)] [color:#f5f2ec8c] [&:hover]:[background:#4a3e2c]"} disabled={busy}>{busy ? "Sending…" : isClub ? "Submit & Join the Club" : isEvent || isReservation ? "Send Inquiry" : isTour ? "Request Information" : isSelector ? "Submit Application" : "Submit"} <span aria-hidden="true">→</span></button>
+    <button className={inquirySubmitClass} disabled={busy}>{busy ? "Sending…" : isClub ? "Submit & Join the Club" : isEvent || isReservation ? "Send Inquiry" : isTour ? "Request Information" : isSelector ? "Submit Application" : "Submit"} <span aria-hidden="true">→</span></button>
     {status && <p className={"form-status [grid-column:1/-1] [margin:0] [color:#51462f] [font-size:13px] [line-height:1.5]"} role="status">{status}</p>}
   </form>;
 }
