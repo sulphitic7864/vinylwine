@@ -11,7 +11,8 @@ const image = {
   wines: "https://sipspinsavor.com/wp-content/themes/vinyl-theme/images/gallery-wines.webp",
   pour: "https://sipspinsavor.com/wp-content/themes/vinyl-theme/images/gallery-pour.webp",
   bubbles: "https://sipspinsavor.com/wp-content/themes/vinyl-theme/images/wine-tour-pour.webp",
-  privateEvent: "https://sipspinsavor.com/wp-content/themes/vinyl-theme/images/food-tostada.webp"
+  privateEvent: "https://sipspinsavor.com/wp-content/themes/vinyl-theme/images/food-tostada.webp",
+  newsletter: "https://sipspinsavor.com/wp-content/uploads/2025/06/Hero-img-1-scaled.jpg"
 };
 const inquirySubmitClass = "button [min-height:48px] [display:inline-flex] [align-items:center] [justify-content:center] [gap:24px] [padding:0_21px] [border:1px_solid_transparent] [text-decoration:none] [font:500_10px_var(--mono)] [letter-spacing:.12em] [text-transform:uppercase] [cursor:pointer] [transition:background_.2s,_color_.2s,_border-color_.2s] [&_span]:[font-size:15px] [&:disabled]:[opacity:.6] [&:disabled]:[cursor:wait] button-dark [background:var(--ink)] [color:#f5f2ec8c] [&:hover]:[background:#ba7517] [&:hover]:[color:#171512]";
 const hours = [
@@ -267,9 +268,9 @@ function venueDateTime(value, options) {
 function EventList() {
   const { events, error } = useEvents();
   return <section className={"events-section [&_h2]:[margin:0_0_23px] [&_h2]:[font:400_clamp(37px,_4.7vw,_62px)/1.14_var(--serif)] [padding:100px_8vw_76px] [&_h2]:[margin-bottom:35px] [&_h2_em]:[font-weight:400] max-[640px]:[padding:65px_7vw_54px]"} id="events">
-    <div className={"section-kicker [font:400_10px_var(--mono)] [letter-spacing:.19em] [text-transform:uppercase] [margin-bottom:20px] [color:#887b64] [font-size:9px]"}>WHAT'S ON</div>
+    <div className={"section-kicker [font:400_10px_var(--mono)] [letter-spacing:.19em] [text-transform:uppercase] [margin-bottom:20px] [color:#887b64] [font-size:9px] before:[content:''] before:[display:inline-block] before:[width:36px] before:[height:1px] before:[margin-right:20px] before:[vertical-align:middle] before:[background:#887b64]"}>WHAT'S ON</div>
     <h2>Upcoming <em>Events</em></h2>
-    <p className={"member-note [width:fit-content] [margin:0_0_28px] [padding:12px_17px] [border:1px_solid_#cfaa5e] [border-radius:30px] [color:#71592d] [font:9px_var(--mono)] [letter-spacing:.12em]"}>RESERVATIONS FOR WINE CLUB MEMBERS ONLY</p>
+    <p className={"member-note [width:fit-content] [margin:0_0_28px] [padding:12px_17px] [border:1px_solid_#cfaa5e] [border-radius:30px] [color:#71592d] [font:9px_var(--mono)] [letter-spacing:.12em] [transition:background-color_.2s,_border-color_.2s] [&:hover]:[border-color:#ff9815] [&:hover]:[background:#fffaf0]"}>RESERVATIONS FOR WINE CLUB MEMBERS ONLY</p>
     {error && <p className={"inline-notice [color:#70685e] [font-size:14px] [padding:12px] [background:#ece5d7]"} role="status">Showing the latest published events. {error}</p>}
     {events.length ? <ul className={"event-list [margin:0] [padding:0] [list-style:none] [border-top:1px_solid_#d8d2c7] [&_li]:[border-bottom:1px_solid_#d8d2c7]"}>{events.map((event) => {
       return <li key={event.slug}>
@@ -301,17 +302,21 @@ function Newsletter() {
       setStatus(error.message);
     } finally { setBusy(false); }
   }
-  return <section className={"newsletter [&_h2]:[margin:0_0_23px] [&_h2]:[font:400_clamp(37px,_4.7vw,_62px)/1.14_var(--serif)] [&_h2_em]:[font-weight:400] [padding:86px_22px] [background:#eae5da] [text-align:center] [&.section-kicker]:[margin-bottom:16px] [&_h2]:[margin-bottom:12px] [&>_p]:[max-width:470px] [&>_p]:[margin:0_auto] [&>_p]:[color:#69635a] [&>_p]:[font-size:14px] [&>_p]:[line-height:1.75] max-[640px]:[padding:64px_7vw]"}>
-    <div className={"section-kicker [font:400_10px_var(--mono)] [letter-spacing:.19em] [text-transform:uppercase] [margin-bottom:20px] [color:#887b64] [font-size:9px]"}>A NOTE FROM THE BAR</div>
-    <h2>Stay In <em>Touch</em></h2>
-    <p>First pours, new arrivals, and upcoming listening sessions, straight to your inbox.</p>
-    <form onSubmit={submit} className={"newsletter-form [width:min(670px,_100%)] [margin:34px_auto_0] [display:grid] [grid-template-columns:1fr_1fr] [gap:16px] [text-align:left] [&_label]:[display:grid] [&_label]:[gap:8px] [&_label]:[color:#48443c] [&_label]:[font-size:11px] [&_input:not([type=\"checkbox\"])][width:100%] [&_input:not([type=\"checkbox\"])][min-height:47px] [&_input:not([type=\"checkbox\"])][padding:12px] [&_input:not([type=\"checkbox\"])][border:1px_solid_#d4cdc0] [&_input:not([type=\"checkbox\"])][border-radius:0] [&_input:not([type=\"checkbox\"])][background:#faf8f3] [&_input:not([type=\"checkbox\"])][color:#211f1a] [&.consent]:[grid-column:1/-1] [&.consent]:[display:flex] [&.consent]:[align-items:flex-start] [&.consent]:[gap:9px] [&.consent]:[font-size:11px] [&.consent]:[line-height:1.6] [&_button]:[width:fit-content] max-[640px]:[grid-template-columns:1fr] max-[640px]:[&.consent]:[grid-column:1]"}>
-      <label>Name<input name="name" autoComplete="name" placeholder="Your name" maxLength="160" /></label>
-      <label>Email<input name="email" type="email" autoComplete="email" placeholder="you@email.com" required maxLength="254" /></label>
-      <label className={"consent [&_input]:[margin-top:2px] [&_input]:[accent-color:#7a643d] [&_a]:[color:inherit]"}><input name="consent" type="checkbox" required /><span>I agree to receive marketing emails. <Link to="/privacy-policy/">Privacy policy</Link></span></label>
-      <button className={inquirySubmitClass} disabled={busy}>{busy ? "Sending…" : "Join the list"} <span aria-hidden="true">→</span></button>
-      {status && <p className={"form-status [grid-column:1/-1] [margin:0] [color:#51462f] [font-size:13px] [line-height:1.5]"} role="status">{status}</p>}
-    </form>
+  return <section className={"newsletter [position:relative] [isolation:isolate] [overflow:hidden] [padding:86px_22px] [background:#0d0a05] [text-align:center] [color:#f5f2ec] [&_h2]:[margin:0_0_16px] [&_h2]:[font:400_clamp(37px,_3.65vw,_52px)/1.14_var(--serif)] [&_h2_em]:[font-weight:400] [&_h2_em]:[color:#ef9f27] max-[640px]:[padding:64px_7vw]"}>
+    <img className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover" src={image.newsletter} alt="" aria-hidden="true" loading="lazy" />
+    <div className="stay-overlay pointer-events-none absolute inset-0 z-0 bg-[rgba(13,10,5,.9)]" aria-hidden="true" />
+    <div className="newsletter-inner relative z-[1] mx-auto w-full max-w-[640px]">
+      <h2>Stay In <em>Touch</em></h2>
+      <p className="mx-auto max-w-[470px] text-[14px] leading-[1.85] text-[rgba(245,242,236,.62)]">First pours, new arrivals, and upcoming listening sessions, straight to your inbox.</p>
+      <form onSubmit={submit} className={"newsletter-form [width:min(440px,_100%)] [min-height:420px] [margin:36px_auto_0] [padding:58px_48px_60px] [display:grid] [grid-template-columns:1fr] [gap:16px] [background:#1f1f1f] [text-align:left] max-[640px]:[padding:44px_26px_46px] max-[640px]:[width:100%]"}>
+        <div className="mb-2 text-[#dda036] [font:400_14px_var(--mono)] tracking-[.25em]">STAY IN TOUCH</div>
+        <label><span className="sr-only">Name</span><input className="h-[47px] w-full border border-[rgba(245,242,236,.75)] bg-transparent px-[18px] text-[12px] tracking-[.08em] text-[#f5f2ec] outline-[#dda036] placeholder:text-[rgba(245,242,236,.9)] [font-family:var(--mono)]" name="name" autoComplete="name" placeholder="Name" maxLength="160" /></label>
+        <label><span className="sr-only">Email</span><input className="h-[47px] w-full border border-[rgba(245,242,236,.75)] bg-transparent px-[18px] text-[12px] tracking-[.08em] text-[#f5f2ec] outline-[#dda036] placeholder:text-[rgba(245,242,236,.9)] [font-family:var(--mono)]" name="email" type="email" autoComplete="email" placeholder="Email" required maxLength="254" /></label>
+        <label className={"consent [display:flex] [align-items:flex-start] [gap:9px] [color:rgba(245,242,236,.62)] [font-size:11px] [line-height:1.6] [&_input]:[margin-top:2px] [&_input]:[accent-color:#dda036] [&_a]:[color:#f5f2ec]"}><input name="consent" type="checkbox" required /><span>I agree to receive marketing emails. <Link to="/privacy-policy/">Privacy policy</Link></span></label>
+        <button className="h-[54px] w-full border border-[#dda036] bg-transparent [font:500_11px_var(--mono)] uppercase tracking-[.13em] text-[#dda036] transition-colors hover:bg-[#dda036] hover:text-[#171512] disabled:cursor-wait disabled:opacity-60" disabled={busy}>{busy ? "Sending…" : "SUBMIT"}</button>
+        {status && <p className={"form-status [grid-column:1/-1] [margin:0] [color:#f5f2ec] [font-size:13px] [line-height:1.5]"} role="status">{status}</p>}
+      </form>
+    </div>
   </section>;
 }
 
@@ -515,8 +520,8 @@ function InquiryForm({ type = "contact" }) {
     {isContact ? <label><span>Comments <b>(Required)</b></span><small className="contact-comments-help text-[11px] italic leading-[1.5] text-[#81796e]">Please let us know what's on your mind. Have a question for us? Ask away.</small>
       <textarea name="message" rows="5" maxLength="600" required onChange={(event) => setMessageLength(event.target.value.length)} />
       <small className="contact-comments-count text-[10px] italic leading-[1.5] text-[#81796e]">{messageLength} of 600 max characters</small>
-    </label> : !isReservation && !isClub && !isTour && !isSelector && <label>{isEvent ? "Tell us about your event" : <>Comments <b>(Required)</b></>}
-      <textarea name="message" rows="5" maxLength={isEvent ? 2000 : 600} required placeholder={isEvent ? "A little about what you're envisioning — vibe, format, any special requests." : "Please let us know what's on your mind."} />
+    </label> : !isReservation && !isClub && !isTour && !isSelector &&     <label>{isEvent ? "Tell us about your event" : <>Comments <b>(Required)</b></>}
+      <textarea className={isEvent ? "!min-h-[220px]" : undefined} name="message" rows={isEvent ? 10 : 5} maxLength={isEvent ? 2000 : 600} required placeholder={isEvent ? "A little about what you're envisioning — vibe, format, any special requests." : "Please let us know what's on your mind."} />
     </label>}
     <button className={inquirySubmitClass} disabled={busy}>{busy ? "Sending…" : isClub ? "Submit & Join the Club" : isEvent || isReservation ? "Send Inquiry" : isTour ? "Submit & Join Waitlist" : isSelector ? "Submit Application" : "Submit"} {!isEvent && !isContact && <span aria-hidden="true">→</span>}</button>
     {status && <p className={"form-status [grid-column:1/-1] [margin:0] [color:#51462f] [font-size:13px] [line-height:1.5]"} role="status">{status}</p>}
@@ -531,7 +536,7 @@ function HomePage() {
     <LocalBusinessData />
     <main>
       {error && <p className={"inline-notice [color:#70685e] [font-size:14px] [padding:12px] [background:#ece5d7]"} role="status">Displaying saved site content. The live content service is unavailable: {error}</p>}
-      <section className={"home-hero [position:relative] [min-height:min(720px,_calc(100svh_-_88px))] [display:flex] [align-items:center] [color:#f5f2ec8c] [background-color:#211b15] [background-size:cover] [background-position:center] [&_h1]:[margin:27px_0_25px] [&_h1]:[font:400_clamp(58px,_8.2vw,_112px)/.93_var(--serif)] [&_h1_em]:[display:block] [&_h1_em]:[font-weight:400] [&_h1_span]:[display:block] [&_h1_span]:[margin-top:12px] [&_h1_span]:[font:400_clamp(14px,_1.65vw,_20px)_var(--mono)] [&_h1_span]:[letter-spacing:.2em] [&_h1_span]:[text-transform:uppercase] max-[900px]:[min-height:640px] max-[640px]:[min-height:620px] max-[640px]:[background-position:58%_center] max-[640px]:[&_h1]:[font-size:clamp(58px,_15vw,_84px)]"} style={{ minHeight: "min(720px, 100svh)", backgroundImage: `linear-gradient(90deg, rgba(15,13,11,.78), rgba(15,13,11,.30)), url("${content.heroImage || image.hero}")` }}>
+      <section className={"home-hero [position:relative] [min-height:min(720px,_calc(100svh_-_88px))] [display:flex] [align-items:center] [color:#f5f2ec8c] [background-color:#211b15] [background-size:cover] [background-position:center] [&_h1]:[margin:27px_0_25px] [&_h1]:[font:400_clamp(58px,_8.2vw,_112px)/.93_var(--serif)] [&_h1_em]:[display:block] [&_h1_em]:[font-weight:400] [&_h1_span]:[display:block] [&_h1_span]:[margin-top:12px] [&_h1_span]:[font:400_clamp(14px,_1.65vw,_20px)_var(--mono)] [&_h1_span]:[letter-spacing:.2em] [&_h1_span]:[text-transform:uppercase] max-[900px]:[min-height:640px] max-[640px]:[min-height:620px] max-[640px]:[background-position:58%_center] max-[640px]:[&_h1]:[font-size:clamp(58px,_15vw,_84px)]"} style={{ minHeight: "min(720px, 100svh)", backgroundImage: `linear-gradient(90deg, rgba(15,13,11,.84), rgba(15,13,11,.42)), url("${content.heroImage || image.hero}")` }}>
         <div className="pointer-events-none absolute right-[8vw] top-[39%] z-[1] aspect-square w-[clamp(100px,18vw,220px)] -translate-y-1/2 max-[900px]:right-[6vw] max-[640px]:hidden" aria-hidden="true">
           <svg className="absolute inset-0 h-full w-full animate-[spin_8s_linear_infinite] motion-reduce:animate-none" viewBox="0 0 280 280">
             <defs>
@@ -591,19 +596,53 @@ function HomePage() {
         <div><span>The System</span><strong>Kenwood KL-10000Z<br />Technics SL-1200</strong></div>
         <div><span>Reservations</span><strong>Wine Club<br />Members Only</strong></div>
       </section>
-      <section className={"story-section [padding:100px_8vw] [display:grid] [grid-template-columns:1fr_1.1fr_.8fr] [align-items:center] [gap:6vw] [background:#0d0a05] [color:#f5f2ec] [&>_img]:[width:100%] [&>_img]:[max-height:480px] [&>_img]:[object-fit:cover] max-[900px]:[grid-template-columns:1fr_1fr] max-[900px]:[gap:32px] max-[900px]:[padding:72px_7vw] max-[900px]:[&>_img]:[grid-row:span_2] max-[900px]:[&>_img]:[height:100%] max-[640px]:[display:flex] max-[640px]:[flex-direction:column] max-[640px]:[align-items:stretch] max-[640px]:[padding:58px_7vw] max-[640px]:[&>_img]:[height:330px]"}>
-        <img src={image.system} alt="Kenwood KL-10000Z speakers" loading="lazy" />
-        <div className={"story-copy [&_h2]:[margin:0_0_23px] [&_h2]:[font:400_clamp(37px,_4.7vw,_62px)/1.14_var(--serif)] [&_h2]:[font-size:clamp(36px,_4vw,_52px)] [&_p]:[color:rgba(245,242,236,.65)] [&_p]:[font-size:14px] [&_p]:[line-height:1.9]"}><div className={"section-kicker [font:400_10px_var(--mono)] [letter-spacing:.19em] [text-transform:uppercase] [margin-bottom:20px] [color:#c28a37] [font-size:9px]"}>OUR PHILOSOPHY</div><h2>{content.aboutHeading}</h2><p>{content.aboutText}</p><p>We are a vinyl listening wine bar. We have original Kenwood “Kabuki” style speakers imported directly from Japan. This is where wine and music collide.</p><span className={"tagline [display:inline-block] [margin-top:8px] [color:#ef9f27] [font:italic_20px_var(--serif)]"}>Sip. Spin. Savor.</span></div>
-        <div className={"hours-card [padding:30px] [background:transparent] [&_h2]:[margin:0_0_18px] [&_h2]:[font:400_29px_var(--serif)] [&_table]:[width:100%] [&_table]:[border-collapse:collapse] [&_table]:[font-size:11px] [&_tr]:[border-bottom:1px_solid_rgba(245,242,236,.15)] [&_th]:[padding:10px_0] [&_th]:[text-align:left] [&_th]:[font-weight:400] [&_td]:[padding:10px_0] [&_td]:[text-align:left] [&_td]:[font-weight:400] [&_td]:[text-align:right] [&>_a]:[display:inline-block] [&>_a]:[margin-top:20px] [&>_a]:[font:10px_var(--mono)] [&>_a]:[letter-spacing:.08em] [&>_a]:[text-decoration:none] [&>_a]:[color:#ef9f27] max-[900px]:[grid-column:2] max-[640px]:[padding:24px]"}><div className={"section-kicker [font:400_10px_var(--mono)] [letter-spacing:.19em] [text-transform:uppercase] [margin-bottom:20px] [color:#c28a37] [font-size:9px]"}>COME BY</div><h2>Hours</h2><table><tbody>{hours.map(([day, time]) => <tr key={day}><th scope="row">{day}</th><td>{time}</td></tr>)}</tbody></table><a href="https://maps.google.com/?q=2350+Saratoga+St+Alameda+CA+94501" target="_blank" rel="noreferrer">Get directions ↗</a></div>
+      <section className={"story-section [position:relative] [isolation:isolate] [overflow:hidden] [padding:82px_3.8vw] [display:grid] [grid-template-columns:1fr_1fr] [align-items:stretch] [gap:0] [background:#0d0a05] [color:#f5f2ec] max-[900px]:[grid-template-columns:1fr] max-[900px]:[padding:72px_7vw] max-[640px]:[padding:58px_7vw]"}>
+        <img className="pointer-events-none absolute left-0 top-0 z-0 h-full w-1/2 object-cover opacity-[.1] grayscale max-[900px]:w-full max-[900px]:opacity-[.055]" src={image.system} alt="" aria-hidden="true" loading="lazy" />
+        <div className={"story-copy [position:relative] [z-index:1] [padding:16px_5.3vw_16px_0] [&_h2]:[margin:0_0_26px] [&_h2]:[font:400_clamp(42px,_4.7vw,_68px)/1.14_var(--serif)] [&_p]:[color:rgba(245,242,236,.65)] [&_p]:[font-size:18px] [&_p]:[line-height:2.1] [&_p+p]:[margin-top:30px] [&_.tagline]:[display:inline-block] [&_.tagline]:[margin-top:24px] [&_.tagline]:[color:#ef9f27] [&_.tagline]:[font:italic_24px_var(--serif)] max-[900px]:[padding:16px_0_48px]"}>
+          <div className="section-kicker mb-5 text-[9px] uppercase tracking-[.19em] text-[#c28a37] before:mr-5 before:inline-block before:h-px before:w-[42px] before:align-middle before:bg-[#a9874c] before:content-['']">OUR PHILOSOPHY</div>
+          <h2>{content.aboutHeading}</h2>
+          <p>{content.aboutText}</p>
+          <p>We are a vinyl listening wine bar. We have original Kenwood “Kabuki” style speakers imported directly from Japan. This is where wine and music collide.</p>
+          <span className="tagline">Sip. Spin. Savor.</span>
+        </div>
+        <div className={"hours-card [position:relative] [z-index:1] [border-left:1px_solid_rgba(245,242,236,.12)] [padding:78px_0_16px_4.4vw] [&_table]:[width:100%] [&_table]:[border-collapse:collapse] [&_table]:[margin-top:28px] [&_tr]:[border-bottom:1px_solid_rgba(245,242,236,.12)] [&_tr:last-child]:[border-bottom:0] [&_th]:[padding:14px_0] [&_th]:[text-align:left] [&_th]:[font-weight:400] [&_th]:[font-size:12px] [&_th]:[letter-spacing:.08em] [&_td]:[padding:14px_0] [&_td]:[font-size:15px] [&_td]:[font-weight:400] [&_td]:[text-align:right] [&>_a]:[display:inline-block] [&>_a]:[margin-top:24px] [&>_a]:[font:10px_var(--mono)] [&>_a]:[letter-spacing:.08em] [&>_a]:[text-decoration:none] [&>_a]:[color:#ef9f27] [&>_a:hover]:[color:#f5f2ec] max-[900px]:[border-left:0] max-[900px]:[border-top:1px_solid_rgba(245,242,236,.12)] max-[900px]:[padding:42px_0_16px] max-[640px]:[padding-top:32px]"}>
+          <div className={"section-kicker [font:400_10px_var(--mono)] [letter-spacing:.19em] [text-transform:uppercase] [margin-bottom:20px] [color:#c28a37] [font-size:9px]"}>HOURS</div>
+          <table>
+            <thead><tr><th scope="col">DAY</th><th scope="col" className="!text-right">HOURS</th></tr></thead>
+            <tbody className="[color:rgba(245,242,236,.65)]">{hours.map(([day, time]) => <tr key={day}><th scope="row" className="uppercase">{day}</th><td>{time}</td></tr>)}</tbody>
+          </table>
+          <a href="https://maps.google.com/?q=2350+Saratoga+St+Alameda+CA+94501" target="_blank" rel="noreferrer">Get directions ↗</a>
+        </div>
       </section>
       <section className={"image-triptych [display:grid] [grid-template-columns:repeat(3,_1fr)] [&>_div]:[position:relative] [&>_div]:[height:clamp(220px,_32vw,_420px)] [&>_div]:[overflow:hidden] [&>_div]:[background:#2b261f] [&_img]:[width:100%] [&_img]:[height:100%] [&_img]:[object-fit:cover] [&_img]:[opacity:.76] [&_img]:[transition:transform_.6s] [&>_div:hover_img]:[transform:scale(1.035)] [&>_div::after]:[position:absolute] [&>_div::after]:[inset:45%_0_0] [&>_div::after]:[content:\"\"] [&>_div::after]:[background:linear-gradient(transparent,_rgba(0,0,0,.52))] [&_span]:[position:absolute] [&_span]:[z-index:1] [&_span]:[bottom:25px] [&_span]:[left:28px] [&_span]:[color:#f5f2ec8c] [&_span]:[font:10px_var(--mono)] [&_span]:[letter-spacing:.17em] [&_span]:[text-transform:uppercase] max-[640px]:[grid-template-columns:1fr] max-[640px]:[&>_div]:[height:275px]"}>
         {[[image.crowd, "The Crowd", "Guests at Vinyl Wine Bar"], [image.wines, "The Selection", "Small producer wines at Vinyl"], [image.pour, "The Pour", "Wine service at Vinyl"]].map(([src, label, alt]) => <div key={label}><img src={src} alt={alt} loading="lazy" /><span>{label}</span></div>)}
       </section>
       <EventList />
       <Newsletter />
-      <section className={"private-section [display:grid] [grid-template-columns:.85fr_1.15fr] [background:#e3ded2] max-[640px]:[grid-template-columns:1fr]"} id="private">
-        <div className={"private-photo [min-height:100%] [padding:34px] [display:flex] [align-items:flex-end] [color:#f5f2ec8c] [background-size:cover] [background-position:center] [position:relative] [&::before]:[position:absolute] [&::before]:[inset:0] [&::before]:[content:\"\"] [&::before]:[background:linear-gradient(transparent,_rgba(0,0,0,.6))] [&_span]:[position:relative] [&_span]:[font:10px_var(--mono)] [&_span]:[letter-spacing:.16em] [&_em]:[display:inline-block] [&_em]:[margin-top:12px] [&_em]:[font:italic_21px_var(--serif)] [&_em]:[letter-spacing:0] max-[640px]:[min-height:310px]"} style={{ backgroundImage: `url("${image.privateEvent}")` }}><span>PRIVATE EVENTS<br /><em>“An intimate room built for the moments that matter.”</em></span></div>
-        <div className={"private-copy [&_h2]:[margin:0_0_23px] [&_h2]:[font:400_clamp(37px,_4.7vw,_62px)/1.14_var(--serif)] [&>_p]:[color:#676159] [&>_p]:[font-size:14px] [&>_p]:[line-height:1.9] [&_h2_em]:[font-weight:400] [padding:72px_8vw_80px_5vw] [&>_p]:[max-width:620px] [&.inquiry-form]:[margin-top:38px] max-[640px]:[padding:55px_7vw_65px]"}><div className={"section-kicker [font:400_10px_var(--mono)] [letter-spacing:.19em] [text-transform:uppercase] [margin-bottom:20px] [color:#887b64] [font-size:9px]"}>HOST YOUR NEXT EVENT</div><h2>The Room is <em>Yours</em></h2><p>Winemaker dinners, corporate gatherings, milestone celebrations. The Kabuki system, the wine program, and the room, all yours.</p><InquiryForm type="private-event" /></div>
+      <section className={"private-inquiry-section [background:#f5f2ec] [padding:100px_48px] max-[900px]:[padding:72px_7vw] max-[640px]:[padding:55px_7vw]"} id="private">
+        <div className={"private-inquiry-grid [width:min(1300px,_100%)] [margin:0_auto] [display:grid] [grid-template-columns:1fr_1fr] [gap:60px] max-[900px]:[grid-template-columns:1fr] max-[900px]:[gap:44px]"}>
+          <div className="private-inquiry-left">
+            <div className="private-img-wrapper relative h-[560px] overflow-hidden rounded-2xl max-[900px]:h-[430px] max-[640px]:h-[310px]">
+              <img className="h-full w-full object-cover" src={image.privateEvent} alt="Vinyl Wine Bar private events" loading="lazy" />
+              <div className={"private-img-overlay absolute inset-0 [background:linear-gradient(to_top,_rgba(13,10,5,.7)_0%,_rgba(13,10,5,.1)_50%,_transparent_100%)]"} aria-hidden="true" />
+              <div className="private-img-caption absolute bottom-7 left-7 right-7 text-[#f5f2ec]">
+                <p className="mb-2 [font:300_10px_var(--mono)] uppercase tracking-[.2em] text-[rgba(245,242,236,.55)]">Private Events</p>
+                <p className="[font:300_20px/1.25_var(--serif)]">“An intimate room built for the moments that matter.”</p>
+              </div>
+            </div>
+            <div className="private-details-wrap mt-8">
+              <div className="private-details-overline mb-[10px] flex items-center gap-3 [font:300_10px_var(--mono)] uppercase tracking-[.14em] text-[#5f5d57]">
+                <span className="overline-line h-px w-5 bg-[#5f5d57]" aria-hidden="true" />
+                Host Your Next Event
+              </div>
+              <h2 className="[margin:0_0_14px] [font:300_clamp(37px,_3.65vw,_52px)/1.14_var(--serif)] text-[#1c1b18]">The Room is <em className="font-normal">Yours</em></h2>
+              <p className="max-w-[620px] text-[14px] leading-[1.8] text-[#6b6860]">Winemaker dinners, corporate gatherings, milestone celebrations. The Kabuki system, the wine program, and the room, all yours.</p>
+            </div>
+          </div>
+          <div className={"private-inquiry-right [padding-top:8px] [&_form]:[gap:20px] [&_h3]:[margin:0_0_24px] [&_h3]:[font:300_20px_var(--serif)] [&_label]:[font:300_10px_var(--mono)] [&_label]:[letter-spacing:.1em] [&_label]:[color:#5f5d57] [&_label_b]:[color:#a8a59f] [&_label_b]:[font-size:9px] [&_input]:[background:#fffdfa] [&_select]:[background:#fffdfa] [&_textarea]:[background:#fffdfa] [&_button]:[width:100%] [&_button]:[border-radius:4px] [&_button]:[min-height:50px] [&_button]:[background:#1c1b18] [&_button]:[color:#f5f2ec] [&_button:hover]:[background:#ba7517] [&_button:hover]:[color:#171512] max-[900px]:[padding-top:0]"}>
+            <InquiryForm type="private-event" />
+          </div>
+        </div>
       </section>
     </main>
   </Layout>;
