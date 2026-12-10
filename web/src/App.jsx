@@ -159,16 +159,25 @@ function Header() {
 
 function Footer() {
   const { page } = usePage("home");
-  const links = parseNavigation(page.content.footerNavigation, [["Selector Registration", "/selector-registration/"]]);
-  return <footer className={"site-footer [&_a:hover]:[color:var(--gold)] [padding:58px_8vw_22px] [display:grid] [grid-template-columns:1.6fr_1fr_1fr] [gap:50px] [background:#171512] [color:#e6e0d5] [&_p]:[color:#b6afa4] [&_p]:[font-size:12px] [&_p]:[line-height:1.9] [&.tagline]:[color:#d1af6e] [&_h2]:[margin:5px_0_20px] [&_h2]:[color:#a69b88] [&_h2]:[font:9px_var(--mono)] [&_h2]:[letter-spacing:.17em] [&_h2]:[text-transform:uppercase] [&>_div:not(.footer-brand):not(.footer-bottom)_a]:[display:block] [&>_div:not(.footer-brand):not(.footer-bottom)_a]:[width:fit-content] [&>_div:not(.footer-brand):not(.footer-bottom)_a]:[margin:11px_0] [&>_div:not(.footer-brand):not(.footer-bottom)_a]:[color:#e6e0d5] [&>_div:not(.footer-brand):not(.footer-bottom)_a]:[font-size:12px] [&>_div:not(.footer-brand):not(.footer-bottom)_a]:[text-decoration:none] max-[900px]:[padding-right:7vw] max-[900px]:[padding-left:7vw] max-[900px]:[gap:28px] max-[640px]:[grid-template-columns:1fr_1fr] max-[640px]:[gap:30px_18px] max-[640px]:[padding:47px_7vw_18px]"}>
+  const primaryLinks = parseNavigation(page.content.navigation, navigation)
+    .filter(([, href]) => !["/events-and-reservations", "/contact-us"].includes(href.replace(/\/$/, "")))
+    .map(([label, href]) => {
+      const path = href.replace(/\/$/, "");
+      const title = path === "/wine-club" ? "Wine Club" : path === "/wine-tours" ? "Wine Tours" : label;
+      return [title, href];
+    });
+  const footerLinks = parseNavigation(page.content.footerNavigation, [["Selector Registration", "/selector-registration/"]])
+    .filter(([, href]) => !primaryLinks.some(([, primaryHref]) => primaryHref === href));
+  const links = [...primaryLinks, ...footerLinks];
+  return <footer className={"site-footer [&_a:hover]:[color:var(--gold)] [padding:58px_8vw_39px] [display:grid] [grid-template-columns:1.6fr_1fr_1fr] [gap:50px] [background:#171512] [color:#e6e0d5] [&_p]:[color:#b6afa4] [&_p]:[font-size:12px] [&_p]:[line-height:1.9] [&.tagline]:[color:#d1af6e] [&_h2]:[margin:5px_0_20px] [&_h2]:[color:#a69b88] [&_h2]:[font:9px_var(--mono)] [&_h2]:[letter-spacing:.17em] [&_h2]:[text-transform:uppercase] [&>_div:not(.footer-brand):not(.footer-bottom)_a]:[display:block] [&>_div:not(.footer-brand):not(.footer-bottom)_a]:[width:fit-content] [&>_div:not(.footer-brand):not(.footer-bottom)_a]:[margin:30px_0] [&>_div:not(.footer-brand):not(.footer-bottom)_a]:[color:#e6e0d5] [&>_div:not(.footer-brand):not(.footer-bottom)_a]:[font-size:12px] [&>_div:not(.footer-brand):not(.footer-bottom)_a]:[text-decoration:none] max-[900px]:[padding-right:7vw] max-[900px]:[padding-left:7vw] max-[900px]:[gap:28px] max-[640px]:[grid-template-columns:1fr_1fr] max-[640px]:[gap:30px_18px] max-[640px]:[padding:47px_7vw_18px] max-[640px]:[&>_div:not(.footer-brand):not(.footer-bottom)_a]:[margin:11px_0]"}>
     <div className={"footer-brand [&_img]:[width:130px] [&_img]:[height:48px] [&_img]:[object-fit:contain] max-[640px]:[grid-column:1/-1]"}>
       <Link to="/" aria-label="Vinyl home"><img src={image.logo} alt="Vinyl Wine Bar & Shop" /></Link>
       <p className={"tagline [display:inline-block] [margin-top:8px] [color:#8b6d38] [font:italic_20px_var(--serif)]"}>Sip. Spin. Savor.</p>
       <p>2350 Saratoga St #166<br />Alameda, CA 94501<br />Plenty of FREE Street Parking</p>
     </div>
-    <div><h2>Navigate</h2><Link to="/#events">Upcoming Events</Link><Link to="/#private">Private Events</Link>{parseNavigation(page.content.navigation, navigation).map(([label, href]) => href.startsWith("https://") ? <a key={href} href={href} target="_blank" rel="noreferrer">{label}</a> : <Link key={href} to={href}>{label}</Link>)}{links.map(([label, href]) => href.startsWith("https://") ? <a key={href} href={href} target="_blank" rel="noreferrer">{label}</a> : <Link key={href} to={href}>{label}</Link>)}</div>
-    <div><h2>Follow</h2><a href="https://www.instagram.com/vinylwinebar" target="_blank" rel="noreferrer">Instagram</a><a href="https://www.facebook.com/vinylwinebar" target="_blank" rel="noreferrer">Facebook</a><a href="https://www.threads.com/@vinylwinebar" target="_blank" rel="noreferrer">Threads</a><a href="mailto:team@sipspinsavor.com">Email us</a></div>
-    <div className={"footer-bottom [grid-column:1/-1] [display:flex] [justify-content:space-between] [padding-top:21px] [border-top:1px_solid_#38342e] [color:#9c9589] [font:9px_var(--mono)] [&_a]:[text-decoration:none] max-[640px]:[gap:15px] max-[640px]:[align-items:flex-start] max-[640px]:[flex-direction:column]"}><span>© {new Date().getFullYear()} Vinyl Wine Bar &amp; Shop · Alameda, CA</span><Link to="/privacy-policy/">Privacy policy</Link></div>
+    <div><h2>Navigate</h2><Link to="/#events">Upcoming Events</Link><Link to="/#private">Private Events</Link>{links.map(([label, href]) => href.startsWith("https://") ? <a key={href} href={href} target="_blank" rel="noreferrer">{label}</a> : <Link key={href} to={href}>{label}</Link>)}</div>
+    <div><h2>Follow</h2><a href="https://www.instagram.com/vinylwinebar" target="_blank" rel="noreferrer">Instagram</a><a href="https://www.facebook.com/vinylwinebar" target="_blank" rel="noreferrer">Facebook</a><a href="https://www.threads.com/@vinylwinebar" target="_blank" rel="noreferrer">Threads</a></div>
+    <div className={"footer-bottom [grid-column:1/-1] [display:flex] [justify-content:space-between] [padding-top:21px] [border-top:1px_solid_#38342e] [color:#9c9589] [font:9px_var(--mono)] [&_a]:[color:inherit] [&_a]:[text-decoration:none] max-[640px]:[gap:15px] max-[640px]:[align-items:flex-start] max-[640px]:[flex-direction:column]"}><span>© {new Date().getFullYear()} Vinyl Wine Bar &amp; Shop · Alameda, CA</span><span>Designed by <a href="http://wellington-studio.com" target="_blank" rel="noreferrer">Wellington Studio</a></span></div>
   </footer>;
 }
 
@@ -253,25 +262,31 @@ function Newsletter() {
 function InquiryForm({ type = "contact" }) {
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
+  const [messageLength, setMessageLength] = useState(0);
+  const isContact = type === "contact";
   const isEvent = type === "private-event";
   const isReservation = type === "reservation";
   const isClub = type === "wine-club";
   const isTour = type === "wine-tour";
   const isSelector = type === "selector";
   const hasNames = isEvent || isReservation || isClub || isTour || isSelector;
-  const heading = isEvent || isClub ? "Your Details" : isReservation ? "Request a Table" : isTour ? "Request Tour Information" : isSelector ? "Your Selector Application" : "Send a Message";
+  const heading = isEvent || isClub || isTour ? "Your Details" : isReservation ? "Request a Table" : isSelector ? "Your Selector Application" : "Send a Message";
   async function submit(event) {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
+    if (isTour && String(data.get("phone") || "").trim()) {
+      setStatus("Please leave the Phone validation field blank.");
+      return;
+    }
     const email = String(data.get("email") || "").trim();
-    if (!isEvent && !isReservation && !isClub && !isTour && !isSelector && email.toLowerCase() !== String(data.get("confirmEmail")).trim().toLowerCase()) {
+    if (!isContact && !isEvent && !isReservation && !isClub && !isTour && !isSelector && email.toLowerCase() !== String(data.get("confirmEmail")).trim().toLowerCase()) {
       setStatus("The email addresses do not match.");
       return;
     }
     const name = isSelector
       ? `${data.get("artistName")} (${data.get("legalFirstName")} ${data.get("legalLastName")})`
-      : hasNames
+      : hasNames || isContact
       ? `${data.get("firstName")} ${data.get("lastName")}`.trim()
       : String(data.get("name") || "").trim();
     let message = String(data.get("message") || "").trim();
@@ -286,8 +301,9 @@ function InquiryForm({ type = "contact" }) {
       details = { membershipTier: data.get("membershipTier"), bubblesDrop: data.get("bubblesDrop"), tourInterest: data.getAll("tourInterest") };
     }
     if (isTour) {
-      message ||= `Wine tour information request: ${data.get("tourInterest")}`;
-      details = { wineClubMember: data.get("wineClubMember"), tourInterest: data.get("tourInterest") };
+      const tourInterests = data.getAll("tourInterest").map((value) => String(value));
+      message ||= `Wine tour information request${tourInterests.length ? `: ${tourInterests.join(", ")}` : ""}`;
+      details = { wineClubMember: data.get("wineClubMember"), tourInterest: tourInterests };
     }
     if (isSelector) {
       message = String(data.get("setDescription") || "").trim();
@@ -328,6 +344,7 @@ function InquiryForm({ type = "contact" }) {
       });
       setStatus(result.message);
       form.reset();
+      if (isContact) setMessageLength(0);
     } catch (error) {
       setStatus(error.message);
     } finally { setBusy(false); }
@@ -335,19 +352,35 @@ function InquiryForm({ type = "contact" }) {
   return <form className={"inquiry-form [&_label]:[display:grid] [&_label]:[gap:8px] [&_label]:[color:#48443c] [&_label]:[font-size:11px] [&_input]:[width:100%] [&_input]:[min-height:47px] [&_input]:[padding:12px] [&_input]:[border:1px_solid_#d4cdc0] [&_input]:[border-radius:0] [&_input]:[background:#faf8f3] [&_input]:[color:#211f1a] [&_select]:[width:100%] [&_select]:[min-height:47px] [&_select]:[padding:12px] [&_select]:[border:1px_solid_#d4cdc0] [&_select]:[border-radius:0] [&_select]:[background:#faf8f3] [&_select]:[color:#211f1a] [&_textarea]:[width:100%] [&_textarea]:[min-height:47px] [&_textarea]:[padding:12px] [&_textarea]:[border:1px_solid_#d4cdc0] [&_textarea]:[border-radius:0] [&_textarea]:[background:#faf8f3] [&_textarea]:[color:#211f1a] [&_textarea]:[resize:vertical] [display:grid] [gap:18px] [&_h3]:[margin:0_0_3px] [&_h3]:[font:400_25px_var(--serif)] [&_label_b]:[color:#92866f] [&_label_b]:[font-size:9px] [&_label_b]:[font-weight:400] [&_button]:[justify-self:start]"} onSubmit={submit}>
     <>
       <h3>{heading}</h3>
-      {hasNames ? <>
+      {isContact ? <fieldset className="min-w-0 border border-[#a3a3a3] px-[2px] pb-[2px]">
+        <legend id="contact-name-label" className="px-[2px] [font-family:var(--club-mono)] text-[9px] font-light uppercase tracking-[.07em] text-[#48443c]">Name <b className="text-[#92866f] font-normal">(Required)</b></legend>
+        <div className="grid gap-2 pt-4">
+          <label className="contact-subfield">First<input name="firstName" required autoComplete="given-name" maxLength="80" aria-label="First Name" /></label>
+          <label className="contact-subfield">Last<input name="lastName" required autoComplete="family-name" maxLength="80" aria-label="Last Name" /></label>
+        </div>
+      </fieldset> : hasNames ? <>
       <div className={"field-pair [display:grid] [grid-template-columns:1fr_1fr] [gap:16px] max-[640px]:[grid-template-columns:1fr] max-[640px]:[gap:18px]"}>
-        <label>First Name <b>(Required)</b><input name="firstName" required autoComplete="given-name" maxLength="80" placeholder="First" /></label>
-        <label>Last Name <b>(Required)</b><input name="lastName" required autoComplete="family-name" maxLength="80" placeholder="Last" /></label>
+        <label><span>First Name <b>(Required)</b></span><input name="firstName" required autoComplete="given-name" maxLength="80" placeholder="First" /></label>
+        <label><span>Last Name <b>(Required)</b></span><input name="lastName" required autoComplete="family-name" maxLength="80" placeholder="Last" /></label>
       </div>
       </> : <label>Name <b>(Required)</b><input name="name" required autoComplete="name" maxLength="160" /></label>}
     </>
-    <label>Email <b>(Required)</b><input name="email" type="email" required autoComplete="email" maxLength="254" /></label>
-    {!hasNames && <label>Confirm Email<input name="confirmEmail" type="email" required /></label>}
-    <label>Phone<input name="phone" type="tel" autoComplete="tel" maxLength="50" placeholder="(510) 000-0000" /></label>
+    {isContact ? <fieldset className="min-w-0 border border-[#a3a3a3] px-[2px] pb-[2px]">
+      <legend className="px-[2px] [font-family:var(--club-mono)] text-[9px] font-light uppercase tracking-[.07em] text-[#48443c]">Contact</legend>
+      <div className="grid gap-[18px] pt-4">
+        <div role="group" aria-labelledby="contact-email-label" className="grid gap-2">
+          <span id="contact-email-label" className="[font-family:var(--club-mono)] text-[9px] font-light uppercase tracking-[.07em] text-[#48443c]">Email <b className="text-[#92866f] font-normal">(Required)</b></span>
+          <input className="[font-family:var(--club-mono)] text-[9px] font-light" name="email" type="email" required autoComplete="email" maxLength="254" placeholder="Enter Email" aria-label="Email" />
+        </div>
+        <label>Phone<input name="phone" type="tel" autoComplete="tel" maxLength="50" placeholder="(999) 999-9999" /></label>
+      </div>
+    </fieldset> : <label><span>Email <b>(Required)</b></span><input name="email" type="email" required autoComplete="email" maxLength="254" /></label>}
+    {isTour && <label><span>Phone</span><input name="phone" type="text" autoComplete="new-password" maxLength="50" /><small id="wine-tour-phone-note" className="[font-family:var(--club-sans)] text-[11px] italic normal-case tracking-normal text-[#92866f]">This field is for validation purposes and should be left unchanged.</small></label>}
+    {!hasNames && !isContact && <label>Confirm Email<input name="confirmEmail" type="email" required /></label>}
+    {!isTour && !isContact && <label>Phone<input name="phone" type="tel" autoComplete="tel" maxLength="50" placeholder="(510) 000-0000" /></label>}
     {isEvent && <>
-      <div className={"field-pair [display:grid] [grid-template-columns:1fr_1fr] [gap:16px] max-[640px]:[grid-template-columns:1fr] max-[640px]:[gap:18px]"}>
-        <label>Event Date<input name="eventDate" type="date" /></label>
+      <div className={"field-pair [display:grid] [grid-template-columns:1fr_1fr] [gap:16px] items-start max-[640px]:[grid-template-columns:1fr] max-[640px]:[gap:18px]"}>
+        <label>Event Date<input name="eventDate" type="text" inputMode="numeric" placeholder="mm/dd/yyyy" /><small aria-hidden="true" className="text-[9px] leading-[14px] text-[#aaa69d]">*</small></label>
         <label>Estimated Guest Count<input name="guestCount" type="number" min="1" max="500" /></label>
       </div>
       <label>Type of Event<select name="eventType" defaultValue=""><option value="">Select event type</option><option>Winemaker Dinner</option><option>Corporate Event</option><option>Birthday / Celebration</option><option>Wedding / Rehearsal</option><option>Brand Activation</option><option>Other</option></select></label>
@@ -364,9 +397,16 @@ function InquiryForm({ type = "contact" }) {
       <label>Anything you'd like us to know?<textarea name="message" rows="3" maxLength="1000" /></label>
     </>}
     {isTour && <>
-      <label>Are you a Wine Club member?<select name="wineClubMember" required defaultValue=""><option value="">Choose one</option><option value="yes">Yes</option><option value="no">No</option></select></label>
-      <label>Wine Tour Interest <select name="tourInterest" required defaultValue=""><option value="">Choose a tour</option><option>France — September 1–8, 2026</option><option>Burgundy &amp; Rhône — April 12–19, 2027</option><option>Loire, Cognac &amp; Bordeaux — September 1–7, 2027</option><option>Lombardy &amp; Piedmont, Italy — 2027</option></select></label>
-      <label>Anything you'd like us to know?<textarea name="message" rows="3" maxLength="1200" /></label>
+      <fieldset className={choiceGroupClass}>
+        <legend>Are you a wine club member?</legend>
+        <label><input type="radio" name="wineClubMember" value="Yes" /><span>Yes</span></label>
+        <label><input type="radio" name="wineClubMember" value="No" /><span>No</span></label>
+      </fieldset>
+      <fieldset className={choiceGroupClass}>
+        <legend>Wine Tour Interest</legend>
+        {["France — September 1–8, 2026 (Spots Available)", "Burgundy & Rhône — April 12-19, 2027", "Loire, Cognac & Bordeaux — September 1 - 7, 2027", "Lombardy & Piedmont, Italy — 2027"].map((tour) => <label key={tour}><input type="checkbox" name="tourInterest" value={tour} /><span>{tour}</span></label>)}
+        <p className="m-0 px-2 pt-2 text-[10px] italic leading-[1.6] text-[#70695e]">Let us know which trips you're interested in — we'll reach out with details.</p>
+      </fieldset>
     </>}
     {isSelector && <>
       <section className={"form-section [padding:20px_0] [border-top:1px_solid_#d5cec0] [&_h4]:[margin:0_0_14px] [&_h4]:[color:#62553b] [&_h4]:[font:10px_var(--mono)] [&_h4]:[letter-spacing:.12em] [&_small]:[color:#70695e] [&_small]:[font-size:10px] [&_small]:[line-height:1.6] [&.fine-print]:[color:#70695e] [&.fine-print]:[font-size:10px] [&.fine-print]:[line-height:1.6] [&_a]:[color:#69542f] [&_a]:[font-size:11px]"}><h4>01 — Your Identity</h4>
@@ -416,10 +456,13 @@ function InquiryForm({ type = "contact" }) {
         <a href="https://sipspinsavor.com/wp-content/uploads/2026/05/W9-VINYL-WINE-BAR.pdf" target="_blank" rel="noreferrer">Download W9 ↗</a>
       </section>
     </>}
-    {!isReservation && !isClub && !isTour && !isSelector && <label>{isEvent ? "Tell us about your event" : "Comments"} <b>(Required)</b>
+    {isContact ? <label><span>Comments <b>(Required)</b></span><small className="contact-comments-help text-[11px] italic leading-[1.5] text-[#81796e]">Please let us know what's on your mind. Have a question for us? Ask away.</small>
+      <textarea name="message" rows="5" maxLength="600" required onChange={(event) => setMessageLength(event.target.value.length)} />
+      <small className="contact-comments-count text-[10px] italic leading-[1.5] text-[#81796e]">{messageLength} of 600 max characters</small>
+    </label> : !isReservation && !isClub && !isTour && !isSelector && <label>{isEvent ? "Tell us about your event" : <>Comments <b>(Required)</b></>}
       <textarea name="message" rows="5" maxLength={isEvent ? 2000 : 600} required placeholder={isEvent ? "A little about what you're envisioning — vibe, format, any special requests." : "Please let us know what's on your mind."} />
     </label>}
-    <button className={inquirySubmitClass} disabled={busy}>{busy ? "Sending…" : isClub ? "Submit & Join the Club" : isEvent || isReservation ? "Send Inquiry" : isTour ? "Request Information" : isSelector ? "Submit Application" : "Submit"} <span aria-hidden="true">→</span></button>
+    <button className={inquirySubmitClass} disabled={busy}>{busy ? "Sending…" : isClub ? "Submit & Join the Club" : isEvent || isReservation ? "Send Inquiry" : isTour ? "Submit & Join Waitlist" : isSelector ? "Submit Application" : "Submit"} {!isEvent && !isContact && <span aria-hidden="true">→</span>}</button>
     {status && <p className={"form-status [grid-column:1/-1] [margin:0] [color:#51462f] [font-size:13px] [line-height:1.5]"} role="status">{status}</p>}
   </form>;
 }
@@ -471,26 +514,42 @@ function HomePage() {
 function StoryPage({ slug, children }) {
   const { page, error } = usePage(slug);
   const content = page.content;
+  const isReservationsPage = slug === "events-and-reservations";
+  const isContactPage = slug === "contact-us";
+  const isReferenceHero = isReservationsPage || isContactPage;
   return <Layout>
     <Seo title={page.title} description={page.metaDescription} />
-    <main className={"interior-page [min-height:55vh] [padding-bottom:90px]"}>
+    <main className={`interior-page [min-height:55vh] ${isReservationsPage ? "[padding-bottom:161px]" : "[padding-bottom:90px]"} ${isReferenceHero ? "bg-[#f5f2ec]" : ""}`}>
       {error && <p className={"inline-notice [color:#70685e] [font-size:14px] [padding:12px] [background:#ece5d7]"} role="status">Displaying saved site content. The live content service is unavailable: {error}</p>}
-      <section className={"page-intro [&_h1]:[margin:0_0_23px] [&_h1]:[font:400_clamp(37px,_4.7vw,_62px)/1.14_var(--serif)] [&_h1_em]:[font-weight:400] [max-width:900px] [margin:0_auto] [padding:96px_7vw_45px] [text-align:center] [&.section-kicker]:[margin-bottom:20px] [&_h1]:[margin-bottom:20px] [&>_p]:[max-width:620px] [&>_p]:[margin:0_auto] [&>_p]:[color:#69635a] [&>_p]:[font-size:15px] [&>_p]:[line-height:1.85] max-[640px]:[padding-top:70px]"}><div className={"section-kicker [font:400_10px_var(--mono)] [letter-spacing:.19em] [text-transform:uppercase] [margin-bottom:20px] [color:#887b64] [font-size:9px]"}>{content.eyebrow}</div><h1>{content.headline}</h1><p>{content.intro}</p></section>
-      {content.image && <img className={"page-image [display:block] [width:min(1100px,_86vw)] [max-height:510px] [margin:15px_auto_55px] [object-fit:cover]"} src={content.image} alt="" />}
+      <section className={isReferenceHero
+        ? "page-intro bg-[#0d0a05] text-[#f5f2ec] [max-width:none] [margin:0] [padding:30px_0_82px] [&_h1]:[margin:0_0_12px] [&_h1]:[font:400_clamp(37px,_4.7vw,_62px)/1.14_var(--serif)] [&_h1_em]:[font-weight:400] [&>div>p]:[max-width:700px] [&>div>p]:[margin:0] [&>div>p]:[color:#b6afa4] [&>div>p]:[font-size:13px] [&>div>p]:[line-height:1.75] [&_.section-kicker]:[margin-bottom:20px] max-[640px]:[padding:28px_0_55px]"
+        : "page-intro [&_h1]:[margin:0_0_23px] [&_h1]:[font:400_clamp(37px,_4.7vw,_62px)/1.14_var(--serif)] [&_h1_em]:[font-weight:400] [max-width:900px] [margin:0_auto] [padding:96px_7vw_45px] [text-align:center] [&.section-kicker]:[margin-bottom:20px] [&_h1]:[margin-bottom:20px] [&>div>p]:[max-width:620px] [&>div>p]:[margin:0_auto] [&>div>p]:[color:#69635a] [&>div>p]:[font-size:15px] [&>div>p]:[line-height:1.85] max-[640px]:[padding-top:70px]"}>
+        <div className={isReferenceHero ? "mx-auto w-[min(800px,86vw)]" : ""}>
+          <div className={`section-kicker [font:400_10px_var(--mono)] [letter-spacing:.19em] [text-transform:uppercase] [margin-bottom:20px] [font-size:9px] ${isReferenceHero ? "text-[#a9874c]" : "text-[#887b64]"}`}>
+            {isReferenceHero && <span className="mr-3 inline-block h-px w-6 align-middle bg-[#a9874c]" aria-hidden="true" />}
+            {content.eyebrow}
+          </div>
+          <h1>{isReservationsPage ? <>Events &amp; <em>Reservations</em></> : isContactPage ? <>Get in <em>Touch</em></> : content.headline}</h1>
+          <p>{content.intro}</p>
+        </div>
+      </section>
+      {!isReservationsPage && content.image && <img className={"page-image [display:block] [width:min(1100px,_86vw)] [max-height:510px] [margin:15px_auto_55px] [object-fit:cover]"} src={content.image} alt="" />}
       {children}
     </main>
   </Layout>;
 }
 
 function ContactPage() {
-  return <StoryPage slug="contact-us"><section className={"contact-layout [width:min(1100px,_86vw)] [margin:20px_auto_0] [display:grid] [grid-template-columns:.8fr_1.2fr] [gap:8vw] [align-items:start] [&.inquiry-form]:[padding:30px] [&.inquiry-form]:[background:#ebe6dc] [&.inquiry-form_h3]:[font-size:29px] max-[640px]:[grid-template-columns:1fr] max-[640px]:[gap:28px] max-[640px]:[&.inquiry-form]:[padding:22px]"}>
-    <div className={"contact-details [&_article_>_span]:[margin-bottom:12px] [&_article_>_span]:[color:#84785f] [&_article_>_span]:[font:10px_var(--mono)] [&_article_>_span]:[letter-spacing:.13em] [&_article_>_span]:[text-transform:uppercase] [display:grid] [grid-template-columns:1fr_1fr] [gap:24px] [&_article]:[padding:22px] [&_article]:[background:#ebe6dc] [&_article_p]:[color:#514c43] [&_article_p]:[font-size:12px] [&_article_p]:[line-height:1.9] [&_article_p]:[text-decoration:none] [&_article_a]:[color:#514c43] [&_article_a]:[font-size:12px] [&_article_a]:[line-height:1.9] [&_article_a]:[text-decoration:none] max-[640px]:[gap:12px] max-[640px]:[&_article]:[padding:17px]"}>
-      <article><span>Location</span><p>2350 Saratoga St #166<br />Alameda, CA 94501</p><a href="https://maps.google.com/?q=2350+Saratoga+St+Alameda+CA+94501" target="_blank" rel="noreferrer">Get directions ↗</a></article>
-      <article><span>Hours</span><p>Mon: CLOSED<br />Tue – Thu: 5pm – 9pm<br />Fri: 4pm – 11pm<br />Sat: 2pm – 11pm<br />Sun: 1pm – 9pm</p></article>
-      <article><span>Email</span><a href="mailto:team@sipspinsavor.com">team@sipspinsavor.com</a></article>
-      <article><span>Follow</span><p><a href="https://www.instagram.com/vinylwinebar" target="_blank" rel="noreferrer">Instagram ↗</a><br /><a href="https://www.facebook.com/vinylwinebar" target="_blank" rel="noreferrer">Facebook ↗</a></p></article>
+  return <StoryPage slug="contact-us"><section className="contact-layout mx-auto mt-[80px] grid w-[min(960px,86vw)] grid-cols-[280px_minmax(0,1fr)] items-start gap-[80px] max-[1000px]:grid-cols-[250px_minmax(0,1fr)] max-[1000px]:gap-[50px] max-[760px]:grid-cols-1 max-[760px]:gap-10">
+    <div className="contact-details flex flex-col gap-[30px] [&_article]:grid [&_article]:gap-0 [&_article]:bg-transparent [&_article]:p-0 [&_article>span]:mb-[13px] [&_article>span]:[color:#84785f] [&_article>span]:[font:10px_var(--mono)] [&_article>span]:[letter-spacing:.13em] [&_article>span]:[text-transform:uppercase] [&_article_p]:m-0 [&_article_p]:[font-family:var(--serif-display)] [&_article_p]:[color:#514c43] [&_article_p]:text-[14px] [&_article_p]:leading-[1.8] [&_article_a]:[font-family:var(--serif-display)] [&_article_a]:[color:#514c43] [&_article_a]:text-[14px] [&_article_a]:leading-[1.8] [&_article_a]:no-underline max-[760px]:gap-6">
+      <article><span>Location</span><p>2350 Saratoga St #166<br />Alameda, CA 94501</p></article>
+      <article><span>Hours</span><p>Mon: CLOSED<br />Tue - Thu: 5pm - 9pm<br />Fri: 4pm - 11pm<br />Sat: 2pm - 11pm<br />Sun: 1pm - 9pm</p></article>
+      <article><span>Email</span><a className="transition-colors hover:!text-[#ba7517] focus-visible:!text-[#ba7517]" href="mailto:team@sipspinsavor.com">team@sipspinsavor.com</a></article>
+      <article><span>Follow</span><div className="grid"><a className="block border-b border-[#e1ddd5] py-2" href="https://www.instagram.com/vinylwinebar" target="_blank" rel="noreferrer">Instagram</a><a className="block border-b border-[#e1ddd5] py-2" href="https://www.facebook.com/vinylwinebar" target="_blank" rel="noreferrer">Facebook</a></div></article>
     </div>
-    <InquiryForm />
+    <div className="contact-inquiry [&_form]:gap-[18px] [&_form_h3]:mb-0 [&_form_h3]:mt-0 [&_form_h3]:border-b [&_form_h3]:border-[#e1ddd5] [&_form_h3]:pb-[13px] [&_form_h3]:[font-family:var(--club-mono)] [&_form_h3]:text-[9px] [&_form_h3]:font-normal [&_form_h3]:uppercase [&_form_h3]:tracking-[.2em] [&_form_h3]:text-[#887b64] [&_form_label]:gap-[6px] [&_form_label]:[font-family:var(--club-mono)] [&_form_label]:text-[9px] [&_form_label]:font-light [&_form_label]:uppercase [&_form_label]:tracking-[.07em] [&_form_label.contact-subfield]:gap-2 [&_form_label.contact-subfield]:[font-family:var(--club-sans)] [&_form_label.contact-subfield]:text-[9px] [&_form_label.contact-subfield]:font-normal [&_form_label.contact-subfield]:normal-case [&_form_label.contact-subfield]:tracking-normal [&_form_input]:h-[46px] [&_form_textarea]:min-h-[211px] [&_form_button]:min-h-[45px] [&_form_button]:w-full [&_form_button]:justify-self-stretch [&_form_.contact-comments-help]:normal-case [&_form_.contact-comments-count]:normal-case">
+      <InquiryForm />
+    </div>
   </section></StoryPage>;
 }
 
@@ -758,7 +817,7 @@ function WineToursPage() {
             <p className="mb-6 mt-0 max-w-[600px] text-[15px] leading-[1.9] text-[#686258]">Fill out the form below and we'll have you set up in no time. Let us know which trip or region you are interested in, and our team will get in touch with you shortly.</p>
             <p className="m-0 [font-family:var(--club-mono)] text-[10px] uppercase leading-[1.9] tracking-[.15em] text-[#898173]">Limited capacity on all tours<br />Priority access for Wine Club members</p>
           </div>
-          <div className="[&_form]:border-t [&_form]:border-[#d8d4ca] [&_form]:pt-6 [&_form_h3]:mb-5 [&_form_h3]:mt-0 [&_form_h3]:[font-family:var(--serif-display)] [&_form_h3]:text-[19px] [&_form_h3]:font-normal [&_form_label]:[font-family:var(--club-mono)] [&_form_label]:text-[9px] [&_form_label]:font-light [&_form_label]:uppercase [&_form_label]:tracking-[.07em] [&_form_input]:min-h-[38px] [&_form_select]:min-h-[38px] [&_form_textarea]:min-h-[115px] [&_form_button]:w-full [&_form_button]:justify-self-stretch [&_form_button]:bg-[#171512]">
+          <div className="[&_form]:border-0 [&_form]:pt-6 [&_form_h3]:mb-5 [&_form_h3]:mt-0 [&_form_h3]:[font-family:var(--serif-display)] [&_form_h3]:text-[19px] [&_form_h3]:font-normal [&_form_label]:[font-family:var(--club-mono)] [&_form_label]:text-[9px] [&_form_label]:font-light [&_form_label]:uppercase [&_form_label]:tracking-[.07em] [&_form_fieldset_label]:[font-family:var(--club-sans)] [&_form_fieldset_label]:normal-case [&_form_fieldset_label]:tracking-normal [&_form_fieldset_label>span]:text-[12px] [&_form_input]:min-h-[38px] [&_form_select]:min-h-[38px] [&_form_textarea]:min-h-[115px] [&_form_button]:w-full [&_form_button]:justify-self-stretch [&_form_button]:bg-[#171512]">
             <InquiryForm type="wine-tour" />
           </div>
         </div>
@@ -769,8 +828,22 @@ function WineToursPage() {
 
 function EventsAndReservationsPage() {
   return <StoryPage slug="events-and-reservations">
-    <section className={"reservation-intro [&_h2]:[margin:0_0_18px] [&_h2]:[font:400_clamp(34px,_4vw,_48px)_var(--serif)] [&>_p]:[max-width:700px] [&>_p]:[color:#686258] [&>_p]:[font-size:13px] [&>_p]:[line-height:1.85] [width:min(900px,_86vw)] [margin:0_auto_60px] [padding:36px] [background:#eae5da] [&.inquiry-form]:[margin-top:28px] max-[640px]:[padding:23px]"}><div className={"section-kicker [font:400_10px_var(--mono)] [letter-spacing:.19em] [text-transform:uppercase] [margin-bottom:20px] [color:#887b64] [font-size:9px]"}>RESERVATIONS</div><h2>Book Your <em>Table</em></h2><p>Given our limited seating, reservations are for Wine Club members only. We kindly request that parties of four or more reserve in advance. Whether you're celebrating a special occasion or planning a night out, we'd love to have you.</p><InquiryForm type="reservation" /></section>
-    <section className={"private-page-form [&_h2]:[margin:0_0_18px] [&_h2]:[font:400_clamp(34px,_4vw,_48px)_var(--serif)] [&>_p]:[max-width:700px] [&>_p]:[color:#686258] [&>_p]:[font-size:13px] [&>_p]:[line-height:1.85] [width:min(900px,_86vw)] [margin:0_auto_60px] [padding:36px] [background:#eae5da] [&.inquiry-form]:[margin-top:28px] [background:#f0ece3] max-[640px]:[padding:23px]"} id="private"><div className={"section-kicker [font:400_10px_var(--mono)] [letter-spacing:.19em] [text-transform:uppercase] [margin-bottom:20px] [color:#887b64] [font-size:9px]"}>PRIVATE EVENTS</div><h2>Host Your <em>Gathering</em></h2><p>Whether you're planning a corporate gathering, birthday celebration, or an intimate night with friends, Vinyl offers a music-filled setting with curated wine selections, small bites, and an extensive vinyl collection.</p><InquiryForm type="private-event" /></section>
+    <section className="mx-auto mb-[60px] mt-[80px] w-[min(800px,86vw)] border-b border-[#e1ddd5] pb-10 [&_h2]:mb-[18px] [&_h2]:mt-0 [&_h2]:[font-family:var(--serif-display)] [&_h2]:text-[clamp(34px,4vw,48px)] [&_h2]:font-normal [&_h2]:leading-[1.12] [&_p]:m-0 [&_p]:max-w-[700px] [&_p]:text-[13px] [&_p]:leading-[1.85] [&_p]:text-[#686258] max-[640px]:mt-[60px] max-[640px]:pb-8">
+      <div className="mb-5 [font-family:var(--club-mono)] text-[9px] uppercase tracking-[.19em] text-[#887b64]"><span className="mr-3 inline-block h-px w-6 align-middle bg-[#c8c0b2]" aria-hidden="true" />Reservations</div>
+      <h2>Book Your <em>Table</em></h2>
+      <p>Given our limited seating, Reservations are reserved for Wine Club Members Only. We kindly request that parties of 4 or more reserve their tables in advance. Whether you're celebrating a special occasion or planning a night out with friends, we'd love to have you.</p>
+    </section>
+    <section id="private" className="mx-auto w-[min(800px,86vw)] [&_h2]:mb-[18px] [&_h2]:mt-0 [&_h2]:[font-family:var(--serif-display)] [&_h2]:text-[clamp(34px,4vw,48px)] [&_h2]:font-normal [&_h2]:leading-[1.12] [&>p]:mb-0 [&>p]:mt-0 [&>p]:max-w-[700px] [&>p]:text-[13px] [&>p]:leading-[1.85] [&>p]:text-[#686258]">
+      <div className="mb-5 [font-family:var(--club-mono)] text-[9px] uppercase tracking-[.19em] text-[#887b64]"><span className="mr-3 inline-block h-px w-6 align-middle bg-[#c8c0b2]" aria-hidden="true" />Private Events</div>
+      <h2>Host Your <em>Gathering</em></h2>
+      <p>Whether you're planning a corporate gathering, birthday celebration, or an intimate night with friends. Vinyl offers a music-filled setting with curated wine selections, small bites, and an extensive vinyl collection.</p>
+      <div className="mt-[27px] border-t border-[#d8d4ca] pt-8 [&_form]:gap-5 [&_form]:pt-[29px] [&_form_h3]:mb-[38px] [&_form_h3]:leading-none [&_form_label]:[font-family:var(--club-mono)] [&_form_label]:text-[9px] [&_form_label]:font-light [&_form_label]:uppercase [&_form_label]:tracking-[.07em] [&_form_label]:gap-[2px] [&_form_input]:min-h-[46px] [&_form_input]:h-[46px] [&_form_select]:min-h-[46px] [&_form_textarea]:min-h-[211px] [&_form_button]:mt-[14px] [&_form_button]:min-h-[45px] [&_form_button]:w-full [&_form_button]:justify-self-stretch">
+        <InquiryForm type="private-event" />
+      </div>
+    </section>
+    <div className="mx-auto mt-10 w-[min(800px,86vw)] border-t border-[#d8d4ca] pt-6">
+      <Link className="[font-family:var(--club-mono)] text-[9px] uppercase tracking-[.15em] text-[#887b64] no-underline transition-colors hover:text-[#8d5818]" to="/">← Back to Home</Link>
+    </div>
   </StoryPage>;
 }
 
