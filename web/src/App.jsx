@@ -5,8 +5,8 @@ import { pages } from "./content.js";
 
 const image = {
   hero: "https://sipspinsavor.com/wp-content/themes/vinyl-theme/images/hero-cheers.webp",
-  record: "https://sipspinsavor.com/wp-content/themes/vinyl-theme/images/record-logo.png",
-  logo: "https://sipspinsavor.com/wp-content/uploads/2026/06/vinyl-secondary-logo-gold.webp",
+  record: "/favicon.jfif",
+  logo: "/vinyl-logo-gold.webp",
   system: "https://sipspinsavor.com/wp-content/themes/vinyl-theme/images/kenwood-speaker.webp",
   crowd: "https://sipspinsavor.com/wp-content/themes/vinyl-theme/images/gallery-patron.webp",
   wines: "https://sipspinsavor.com/wp-content/themes/vinyl-theme/images/gallery-wines.webp",
