@@ -21,6 +21,7 @@ const hours = [
 const navigation = [
   ["WINE CLUB", "/wine-club/"], ["WINE TOURS", "/wine-tours"], ["HOST YOUR EVENT", "/events-and-reservations/"], ["CONTACT US", "/contact-us"]
 ];
+const choiceGroupClass = "choice-group my-4 min-w-0 rounded-sm border border-[#d6d0c4] bg-[#faf8f3] px-4 pb-3 pt-2 [&_legend]:px-2 [&_legend]:font-mono [&_legend]:text-[10px] [&_legend]:uppercase [&_legend]:tracking-[.1em] [&_legend]:text-[#514a3c] [&_label]:my-0 [&_label]:grid [&_label]:grid-cols-[18px_minmax(0,1fr)] [&_label]:items-start [&_label]:gap-3 [&_label]:rounded-sm [&_label]:px-2 [&_label]:py-3 [&_label]:font-normal [&_label]:leading-[1.55] [&_label]:transition-colors [&_label:hover]:bg-[#f0ece3] [&_label>input]:mt-1 [&_label>input]:h-4 [&_label>input]:w-4 [&_label>input]:min-h-4 [&_label>input]:shrink-0 [&_label>input]:p-0 [&_label>input]:accent-[#786038] [&_label>input]:cursor-pointer [&_label>span]:min-w-0 [&_label>span]:text-[11px] [&_label>span]:leading-[1.6]";
 
 function parseNavigation(value, fallback) {
   if (typeof value !== "string") return fallback;
@@ -358,7 +359,7 @@ function InquiryForm({ type = "contact" }) {
     {isClub && <>
       <label>Membership Tier <b>(Required)</b><select name="membershipTier" required defaultValue=""><option value="">Select a tier</option><option value="The Novice — $69/month">The Novice — $69/month</option><option value="The Nostalgist — $149/month">The Nostalgist — $149/month</option></select></label>
       <label>Bubbles Drop Add-On <select name="bubblesDrop" defaultValue=""><option value="">Add Bubbles Drop?</option><option value="Yes — Add Bubbles Drop ($63/month)">Yes — Add Bubbles Drop ($63/month)</option><option value="No thanks">No thanks</option></select></label>
-      <fieldset className={"choice-group [margin:15px_0] [padding:15px] [border:1px_solid_#d6d0c4] [&_legend]:[padding:0_7px] [&_legend]:[color:#514a3c] [&_legend]:[font-size:11px] [&_label]:[display:flex] [&_label]:[align-items:flex-start] [&_label]:[gap:10px] [&_label]:[margin:12px_0] [&_label]:[font-weight:400] [&_label]:[line-height:1.55] [&_input]:[width:auto] [&_input]:[min-height:0] [&_input]:[margin:3px_0_0] [&_input]:[accent-color:#786038] [&_span]:[display:grid] [&_span]:[gap:5px] [&_strong]:[font-size:11px] [&_small]:[font-size:10px] [&_small]:[line-height:1.6]"}><legend>Wine Tour Interest</legend>{["France — September 1–8, 2026 (Spots Available)", "Lombardy & Piedmont, Italy — 2027", "Spain & Portugal — 2027", "Burgundy & Rhône — 2027"].map((tour) => <label key={tour}><input type="checkbox" name="tourInterest" value={tour} /><span>{tour}</span></label>)}</fieldset>
+      <fieldset className={choiceGroupClass}><legend>Wine Tour Interest</legend>{["France — September 1–8, 2026 (Spots Available)", "Lombardy & Piedmont, Italy — 2027", "Spain & Portugal — 2027", "Burgundy & Rhône — 2027"].map((tour) => <label key={tour}><input type="checkbox" name="tourInterest" value={tour} /><span>{tour}</span></label>)}</fieldset>
       <label>Anything you'd like us to know?<textarea name="message" rows="3" maxLength="1000" /></label>
     </>}
     {isTour && <>
@@ -379,7 +380,7 @@ function InquiryForm({ type = "contact" }) {
         <label>Headshot or press photo<input name="headshot" type="file" accept="image/jpeg,image/png" /><small>JPG or PNG · 2 MB max · Used for event promotion only.</small></label>
       </section>
       <section className={"form-section [padding:20px_0] [border-top:1px_solid_#d5cec0] [&_h4]:[margin:0_0_14px] [&_h4]:[color:#62553b] [&_h4]:[font:10px_var(--mono)] [&_h4]:[letter-spacing:.12em] [&_small]:[color:#70695e] [&_small]:[font-size:10px] [&_small]:[line-height:1.6] [&.fine-print]:[color:#70695e] [&.fine-print]:[font-size:10px] [&.fine-print]:[line-height:1.6] [&_a]:[color:#69542f] [&_a]:[font-size:11px]"}><h4>04 — Equipment Needs</h4>
-        <fieldset className={"choice-group [margin:15px_0] [padding:15px] [border:1px_solid_#d6d0c4] [&_legend]:[padding:0_7px] [&_legend]:[color:#514a3c] [&_legend]:[font-size:11px] [&_label]:[display:flex] [&_label]:[align-items:flex-start] [&_label]:[gap:10px] [&_label]:[margin:12px_0] [&_label]:[font-weight:400] [&_label]:[line-height:1.55] [&_input]:[width:auto] [&_input]:[min-height:0] [&_input]:[margin:3px_0_0] [&_input]:[accent-color:#786038] [&_span]:[display:grid] [&_span]:[gap:5px] [&_strong]:[font-size:11px] [&_small]:[font-size:10px] [&_small]:[line-height:1.6]"}>
+        <fieldset className={choiceGroupClass}>
           <label><input type="checkbox" name="equipment" value="House Technics SL-1200 turntables" /><span>I'll use the house Technics SL-1200 turntables — vinyl only, 45s and 33s welcome.</span></label>
           <label><input type="checkbox" name="equipment" value="House mixer" /><span>I'll use the house mixer.</span></label>
           <label><input type="checkbox" name="equipment" value="Bringing own mixer" /><span>I'm bringing my own mixer — include make and model in notes.</span></label>
@@ -389,7 +390,7 @@ function InquiryForm({ type = "contact" }) {
       </section>
       <section className={"form-section [padding:20px_0] [border-top:1px_solid_#d5cec0] [&_h4]:[margin:0_0_14px] [&_h4]:[color:#62553b] [&_h4]:[font:10px_var(--mono)] [&_h4]:[letter-spacing:.12em] [&_small]:[color:#70695e] [&_small]:[font-size:10px] [&_small]:[line-height:1.6] [&.fine-print]:[color:#70695e] [&.fine-print]:[font-size:10px] [&.fine-print]:[line-height:1.6] [&_a]:[color:#69542f] [&_a]:[font-size:11px]"}><h4>05 — Nights You're Interested In</h4>
         <p className={"fine-print [font-size:10px]"}>These are uptempo nights. We do not program hard rock, house, techno, country, or Christian and religious music.</p>
-        <fieldset className={"choice-group [margin:15px_0] [padding:15px] [border:1px_solid_#d6d0c4] [&_legend]:[padding:0_7px] [&_legend]:[color:#514a3c] [&_legend]:[font-size:11px] [&_label]:[display:flex] [&_label]:[align-items:flex-start] [&_label]:[gap:10px] [&_label]:[margin:12px_0] [&_label]:[font-weight:400] [&_label]:[line-height:1.55] [&_input]:[width:auto] [&_input]:[min-height:0] [&_input]:[margin:3px_0_0] [&_input]:[accent-color:#786038] [&_span]:[display:grid] [&_span]:[gap:5px] [&_strong]:[font-size:11px] [&_small]:[font-size:10px] [&_small]:[line-height:1.6]"}>
+        <fieldset className={choiceGroupClass}>
           <label><input type="checkbox" name="nights" value="Fridays — uptempo soul, hip-hop, R&B, funk, reggae, disco" /><span>Fridays — Uptempo · Soul, Hip-Hop, R&amp;B, Funk, Reggae, Disco.</span></label>
           <label><input type="checkbox" name="nights" value="Saturdays — uptempo soul, hip-hop, R&B, funk, reggae, disco" /><span>Saturdays — Uptempo · Same vibe as Friday.</span></label>
           <label><input type="checkbox" name="nights" value="Sunday afternoons — jazz, soul, neo-soul, Brazilian" /><span>Sunday Afternoons — Uptempo with ease · Jazz, Soul, Neo-Soul, Brazilian.</span></label>
@@ -626,16 +627,28 @@ function WineClubPage() {
           <Link className={`${button} border-[#a9762f] bg-[#8d5818] text-[#fbf2df] hover:bg-[#a56a1c]`} to="/wine-tours/">Explore Wine Tours <span aria-hidden="true">→</span></Link>
         </div>
       </section>
-      <section id="join" className="bg-[#f5f2ec] px-[4.8vw] py-[95px] text-[#211f1a] max-[760px]:px-[6vw] max-[760px]:py-[65px]">
-        <div className="mx-auto grid w-[min(1100px,90.4vw)] grid-cols-[1fr_1fr] items-start gap-[clamp(40px,7vw,80px)] max-[760px]:w-full max-[760px]:grid-cols-1 max-[760px]:gap-8">
-          <div>
-            <div className="mb-5 [font-family:var(--club-mono)] text-[10px] uppercase tracking-[.17em] text-[#84602f]">Ready?</div>
-            <h2 className="mb-5 mt-0 [font-family:var(--serif-display)] text-[clamp(36px,4vw,48px)] font-normal leading-[1.1]">Join the <em>Wine Club</em></h2>
-            <p className="mb-4 mt-0 max-w-[440px] text-[13px] leading-[1.8] text-[#686258]">Fill out the form and we'll have you set up in no time. Select your tier, add the Bubbles Drop if you'd like, and let us know if you're interested in any upcoming trips.</p>
-            <p className="m-0 [font-family:var(--club-mono)] text-[10px] text-[#8a8378]">Pause or cancel anytime</p>
+      <section id="join" className="relative isolate overflow-hidden bg-[#171512] px-[4.8vw] py-[95px] text-[#f5f2ec] max-[760px]:px-[6vw] max-[760px]:py-[65px]">
+        <svg className="pointer-events-none absolute -right-24 -top-32 h-[520px] w-[520px] opacity-20" viewBox="0 0 520 520" aria-hidden="true">
+          <circle cx="260" cy="260" r="248" fill="none" stroke="#c49b58" />
+          <circle cx="260" cy="260" r="208" fill="none" stroke="#c49b58" />
+          <circle cx="260" cy="260" r="168" fill="none" stroke="#c49b58" />
+        </svg>
+        <div className="relative mx-auto grid w-[min(1100px,90.4vw)] grid-cols-[.85fr_1.15fr] items-start gap-[clamp(40px,7vw,80px)] max-[760px]:w-full max-[760px]:grid-cols-1 max-[760px]:gap-8">
+          <div className="pt-8 max-[760px]:pt-0">
+            <div className="mb-6 flex items-center gap-3 [font-family:var(--club-mono)] text-[10px] uppercase tracking-[.2em] text-[#d3b36c]"><span className="h-px w-8 bg-[#a9874c]" />A seat at our table</div>
+            <h2 className="mb-6 mt-0 max-w-[480px] [font-family:var(--serif-display)] text-[clamp(40px,5vw,58px)] font-normal leading-[1.04]">Make room for <em className="text-[#d3b36c]">great wine.</em></h2>
+            <p className="mb-0 mt-0 max-w-[420px] text-[14px] leading-[1.9] text-[#c5beb1]">Join the Vinyl Wine Club for thoughtful bottles, member-only moments, and a little more to look forward to each month. Choose your tier, add the Bubbles Drop, and tell us about the wine trips that interest you.</p>
+            <div className="mt-9 grid gap-3 max-[760px]:grid-cols-2 max-[520px]:grid-cols-1">
+              <div className="flex items-center gap-3 border-l border-[#a9874c] bg-white/[0.04] px-4 py-3"><span className="font-mono text-[10px] text-[#d3b36c]">01</span><span className="text-[11px] text-[#e2ddd3]">Curated monthly selections</span></div>
+              <div className="flex items-center gap-3 border-l border-[#a9874c] bg-white/[0.04] px-4 py-3"><span className="font-mono text-[10px] text-[#d3b36c]">02</span><span className="text-[11px] text-[#e2ddd3]">Member-only tastings &amp; events</span></div>
+              <div className="flex items-center gap-3 border-l border-[#a9874c] bg-white/[0.04] px-4 py-3"><span className="font-mono text-[10px] text-[#d3b36c]">03</span><span className="text-[11px] text-[#e2ddd3]">Pause or cancel anytime</span></div>
+            </div>
           </div>
-          <div className="[&_form]:border-t [&_form]:border-[#d8d4ca] [&_form]:pt-6 [&_form_h3]:mb-5 [&_form_h3]:mt-0 [&_form_h3]:[font-family:var(--serif-display)] [&_form_h3]:text-[19px] [&_form_h3]:font-normal [&_form_label]:[font-family:var(--club-mono)] [&_form_label]:text-[9px] [&_form_label]:font-light [&_form_label]:uppercase [&_form_label]:tracking-[.07em] [&_form_input]:min-h-[38px] [&_form_select]:min-h-[38px] [&_form_textarea]:min-h-[115px] [&_form_button]:w-full [&_form_button]:justify-self-stretch [&_form_button]:bg-[#171512]">
-            <InquiryForm type="wine-club" />
+          <div className="border border-[#d5c49e] bg-[#f5f2ec] p-[clamp(24px,4vw,44px)] text-[#211f1a] shadow-[0_24px_70px_rgba(0,0,0,0.3)]">
+            <div className="mb-6 flex items-center justify-between gap-4 border-b border-[#d8d4ca] pb-4 [font-family:var(--club-mono)] text-[9px] uppercase tracking-[.16em] text-[#84602f]"><span>Membership request</span><span className="text-[#9b9488]">Let’s get started</span></div>
+            <div className="[&_form]:border-0 [&_form]:pt-0 [&_form_h3]:mb-5 [&_form_h3]:mt-0 [&_form_h3]:[font-family:var(--serif-display)] [&_form_h3]:text-[21px] [&_form_h3]:font-normal [&_form_label]:[font-family:var(--club-mono)] [&_form_label]:text-[9px] [&_form_label]:font-light [&_form_label]:uppercase [&_form_label]:tracking-[.07em] [&_form_input]:min-h-[38px] [&_form_select]:min-h-[38px] [&_form_textarea]:min-h-[115px] [&_form_button]:w-full [&_form_button]:justify-self-stretch [&_form_button]:bg-[#171512]">
+              <InquiryForm type="wine-club" />
+            </div>
           </div>
         </div>
       </section>
