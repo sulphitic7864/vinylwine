@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { defaultGallerySections } from "../config/defaultPages.js";
 import * as siteRepository from "../repositories/site.repository.js";
 
 const asString = (value, max = 1000) => (typeof value === "string" ? value.trim().slice(0, max) : "");
@@ -53,11 +54,12 @@ export async function login(req, res) {
 
 export async function getPages(_req, res) {
   const pages = await siteRepository.listPages();
-  res.json(pages.map((page) => ({ ...page, content: parseJson(page.content) })));
+  res.json(pages.filter((page) => page.slug !== "gallery").map((page) => ({ ...page, content: parseJson(page.content) })));
 }
 
 export async function savePage(req, res) {
   const slug = asString(req.params.slug, 100).toLowerCase();
+  if (slug === "gallery") return res.status(400).json({ error: "Manage gallery images in the Gallery section." });
   const title = asString(req.body?.title, 200);
   const metaDescription = asString(req.body?.metaDescription, 320);
   const content = req.body?.content;
@@ -69,9 +71,66 @@ export async function savePage(req, res) {
 }
 
 export async function deletePage(req, res) {
-  if (req.params.slug === "home") return res.status(400).json({ error: "The home page cannot be deleted." });
+  if (["home", "gallery"].includes(req.params.slug)) return res.status(400).json({ error: "This page cannot be deleted." });
   if (!(await siteRepository.removePage(asString(req.params.slug, 100)))) return res.status(404).json({ error: "Page not found." });
   res.status(204).end();
+}
+
+export async function getGallery(_req, res) {
+  const page = await siteRepository.findPage("gallery");
+  if (!page) return res.status(404).json({ error: "Gallery content was not found." });
+  if (!Array.isArray(page.content.gallerySections)) return res.status(500).json({ error: "Gallery content is not configured correctly." });
+  res.json(page.content.gallerySections);
+}
+
+export async function saveGallery(req, res) {
+  const submittedSections = req.body?.gallerySections;
+  const sectionTitles = defaultGallerySections.map(({ title }) => title);
+  if (!Array.isArray(submittedSections) || submittedSections.length !== sectionTitles.length ||
+      submittedSections.some((section) => !sectionTitles.includes(section?.title)) ||
+      new Set(submittedSections.map((section) => section.title)).size !== sectionTitles.length) {
+    return res.status(400).json({ error: "Choose valid gallery collections." });
+  }
+
+  const ids = new Set();
+  let imageCount = 0;
+  const sections = [];
+  for (const { title } of defaultGallerySections) {
+    const submitted = submittedSections.find((section) => section.title === title);
+    if (!Array.isArray(submitted.images) || submitted.images.length > 100) {
+      return res.status(400).json({ error: "Each gallery collection must contain no more than 100 images." });
+    }
+    const images = [];
+    for (const image of submitted.images) {
+      const id = asString(image?.id, 80);
+      const src = asString(image?.src, 2048);
+      const alt = asString(image?.alt, 300);
+      let validSource = false;
+      try {
+        const url = new URL(src);
+        validSource = url.protocol === "https:" ||
+          (url.protocol === "http:" && url.origin === `${req.protocol}://${req.get("host")}`);
+      } catch {
+        validSource = false;
+      }
+      if (!/^[A-Za-z0-9_-]{1,80}$/.test(id) || ids.has(id) || !validSource || !alt) {
+        return res.status(400).json({ error: "Every gallery image needs a unique ID, a valid image URL, and alt text." });
+      }
+      ids.add(id);
+      images.push({ id, src, alt });
+      imageCount += 1;
+    }
+    sections.push({ title, images });
+  }
+  if (imageCount > 200) return res.status(400).json({ error: "The gallery cannot contain more than 200 images." });
+
+  await siteRepository.upsertPage(
+    "gallery",
+    "Gallery · Vinyl Wine Bar & Shop",
+    "A look inside Vinyl Wine Bar & Shop in Alameda: good wine, vinyl records, and time well spent.",
+    { gallerySections: sections }
+  );
+  res.json({ message: "Gallery saved." });
 }
 
 export async function getEvents(_req, res) {

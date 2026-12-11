@@ -13,6 +13,8 @@ router.use(requireAdmin);
 router.get("/pages", asyncHandler(adminController.getPages));
 router.put("/pages/:slug", asyncHandler(adminController.savePage));
 router.delete("/pages/:slug", asyncHandler(adminController.deletePage));
+router.get("/gallery", asyncHandler(adminController.getGallery));
+router.put("/gallery", asyncHandler(adminController.saveGallery));
 router.get("/events", asyncHandler(adminController.getEvents));
 router.put("/events/:id?", asyncHandler(adminController.saveEvent));
 router.delete("/events/:id", asyncHandler(adminController.deleteEvent));

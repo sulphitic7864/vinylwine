@@ -10,7 +10,7 @@ export const pages = {
       aboutHeading: "We Don't Do Ordinary",
       aboutText: "At Vinyl, we don't do ordinary. Our selection champions small and micro producers with a deep emphasis on Old World wines where ancient soils and generations of tradition shape every bottle. We reach into the New World too, always seeking out passionate winemakers who honor the terroir and let the land speak for itself.",
       heroImage: "https://sipspinsavor.com/wp-content/themes/vinyl-theme/images/hero-cheers.webp",
-      navigation: "WINE CLUB|/wine-club/\nWINE TOURS|/wine-tours\nHOST YOUR EVENT|/events-and-reservations/\nCONTACT US|/contact-us",
+      navigation: "WINE CLUB|/wine-club/\nWINE TOURS|/wine-tours\nGALLERY|/gallery/\nHOST YOUR EVENT|/events-and-reservations/\nCONTACT US|/contact-us",
       footerNavigation: "Selector Registration|/selector-registration/"
     }
   },
