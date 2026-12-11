@@ -11,7 +11,29 @@ const views = [
 ];
 const emptyEvent = { slug: "", title: "", startAt: "", endAt: "", category: "Selector Series", description: "", bookingUrl: "", published: true };
 
-function Login({ onLogin }) {
+function Toast({ notification, onDismiss }) {
+  if (!notification) return null;
+  const isError = notification.type === "error";
+  const isInfo = notification.type === "info";
+  const tone = isError
+    ? "border-[#e8c9c1] bg-[#fff4f1] text-[#8c3328]"
+    : isInfo
+      ? "border-[#dfd3b8] bg-[#fbf7eb] text-[#69522b]"
+      : "border-[#c9dfce] bg-[#eff8f1] text-[#33573b]";
+
+  return <div className={`fixed right-5 top-5 z-[200] flex w-[min(420px,90vw)] items-start gap-3 rounded-sm border px-4 py-3.5 shadow-[0_12px_35px_rgba(25,23,20,0.2)] ${tone}`} role={isError ? "alert" : "status"} aria-live={isError ? "assertive" : "polite"}>
+    <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full border border-current font-mono text-[11px] font-bold" aria-hidden="true">{isError ? "!" : isInfo ? "i" : "✓"}</span>
+    <p className="m-0 flex-1 pt-0.5 text-[12px] leading-[1.6]">{notification.message}</p>
+    <button className="grid h-6 w-6 shrink-0 cursor-pointer place-items-center border-0 bg-transparent text-base opacity-70 transition hover:opacity-100" type="button" aria-label="Dismiss notification" onClick={onDismiss}>×</button>
+  </div>;
+}
+
+function reportError(notify, setError, message) {
+  setError(message);
+  notify(message, "error");
+}
+
+function Login({ onLogin, notify }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -24,8 +46,10 @@ function Login({ onLogin }) {
       const result = await request("/admin/login", { method: "POST", body: JSON.stringify({ email: form.get("email"), password: form.get("password") }) });
       sessionStorage.setItem("vinyl-admin-token", result.token);
       onLogin(result.email);
+      notify("Signed in successfully.");
     } catch (cause) {
       setError(cause.message);
+      notify(cause.message, "error");
     } finally { setBusy(false); }
   }
   return <main className="grid min-h-screen place-items-center bg-[radial-gradient(circle_at_50%_30%,#353027,#171512_67%)] p-6">
@@ -51,8 +75,19 @@ function App() {
   const [token, setToken] = useState(sessionStorage.getItem("vinyl-admin-token"));
   const [email, setEmail] = useState("");
   const [active, setActive] = useState("overview");
-  const [message, setMessage] = useState("");
+  const [notification, setNotification] = useState(null);
+  const notificationTimer = useRef(null);
   const [counts, setCounts] = useState({ pages: 0, gallery: 0, events: 0, inquiries: 0, subscribers: 0 });
+
+  const notify = useCallback((message, type = "success") => {
+    window.clearTimeout(notificationTimer.current);
+    setNotification({ message, type });
+    notificationTimer.current = window.setTimeout(() => setNotification(null), 5000);
+  }, []);
+  const dismissNotification = useCallback(() => {
+    window.clearTimeout(notificationTimer.current);
+    setNotification(null);
+  }, []);
 
   const loadCounts = useCallback(async () => {
     try {
@@ -67,40 +102,45 @@ function App() {
         subscribers: subscribers.length
       });
     } catch (error) {
-      setMessage(error.message);
+      notify(error.message, "error");
       if (!sessionStorage.getItem("vinyl-admin-token")) setToken("");
     }
-  }, []);
+  }, [notify]);
 
   useEffect(() => { if (token) loadCounts(); }, [token, loadCounts]);
+  useEffect(() => () => window.clearTimeout(notificationTimer.current), []);
 
   function signOut() {
     sessionStorage.removeItem("vinyl-admin-token");
     setToken("");
     setEmail("");
+    notify("Signed out.", "info");
   }
 
-  if (!token) return <Login onLogin={(userEmail) => { setEmail(userEmail); setToken(sessionStorage.getItem("vinyl-admin-token")); }} />;
+  if (!token) return <>
+    <Login onLogin={(userEmail) => { setEmail(userEmail); setToken(sessionStorage.getItem("vinyl-admin-token")); }} notify={notify} />
+    <Toast notification={notification} onDismiss={dismissNotification} />
+  </>;
 
   return <div className="grid min-h-screen grid-cols-[248px_minmax(0,1fr)] max-[900px]:grid-cols-[190px_minmax(0,1fr)] max-[600px]:block">
     <aside className="sticky top-0 flex h-screen flex-col bg-[#191714] px-[17px] pb-[18px] pt-7 text-[#e8e3d8] max-[900px]:px-[10px] max-[900px]:pb-[15px] max-[900px]:pt-[23px] max-[600px]:static max-[600px]:h-auto max-[600px]:px-[14px] max-[600px]:pb-[9px] max-[600px]:pt-3">
       <div className="border-b border-[#39362f] px-3 pb-[30px] max-[900px]:px-2 max-[600px]:border-0 max-[600px]:px-1 max-[600px]:pb-2.5"><img className="h-6 w-[130px] object-contain object-left" src="/vinyl-logo-gold.webp" alt="Vinyl Wine Bar & Shop" /><span className="mt-1.5 block font-mono text-[7px] tracking-[0.21em] text-[#9e9788] max-[600px]:ml-2.5 max-[600px]:mt-0 max-[600px]:inline">ADMINISTRATION</span></div>
       <p className="mx-3 mb-[13px] mt-7 font-mono text-[8px] tracking-[0.16em] text-[#8e887c] max-[600px]:hidden">WORKSPACE</p>
-      <nav className="grid gap-[5px] max-[600px]:flex max-[600px]:gap-1 max-[600px]:overflow-x-auto" aria-label="Admin navigation">{views.map(([key, label, icon]) => <button key={key} className={active === key ? "flex min-h-[42px] w-full cursor-pointer items-center gap-3 border-0 bg-[#302d26] px-3 text-left text-xs text-white max-[600px]:min-h-9 max-[600px]:w-auto max-[600px]:min-w-max max-[600px]:gap-1.5 max-[600px]:px-[9px] max-[600px]:text-[10px]" : "flex min-h-[42px] w-full cursor-pointer items-center gap-3 border-0 bg-transparent px-3 text-left text-xs text-[#bbb5a9] max-[600px]:min-h-9 max-[600px]:w-auto max-[600px]:min-w-max max-[600px]:gap-1.5 max-[600px]:px-[9px] max-[600px]:text-[10px]"} onClick={() => { setActive(key); setMessage(""); }}><span className="w-[18px] text-base text-[#c8b07c] max-[600px]:text-[13px]">{icon}</span>{label}{key === "inquiries" && counts.inquiries > 0 && <b className="ml-auto rounded-full bg-[#d2ae62] px-[7px] py-[3px] text-[9px] text-[#201c14]">{counts.inquiries}</b>}</button>)}</nav>
+      <nav className="grid gap-[5px] max-[600px]:flex max-[600px]:gap-1 max-[600px]:overflow-x-auto" aria-label="Admin navigation">{views.map(([key, label, icon]) => <button key={key} className={active === key ? "flex min-h-[42px] w-full cursor-pointer items-center gap-3 border-0 bg-[#302d26] px-3 text-left text-xs text-white max-[600px]:min-h-9 max-[600px]:w-auto max-[600px]:min-w-max max-[600px]:gap-1.5 max-[600px]:px-[9px] max-[600px]:text-[10px]" : "flex min-h-[42px] w-full cursor-pointer items-center gap-3 border-0 bg-transparent px-3 text-left text-xs text-[#bbb5a9] max-[600px]:min-h-9 max-[600px]:w-auto max-[600px]:min-w-max max-[600px]:gap-1.5 max-[600px]:px-[9px] max-[600px]:text-[10px]"} onClick={() => setActive(key)}><span className="w-[18px] text-base text-[#c8b07c] max-[600px]:text-[13px]">{icon}</span>{label}{key === "inquiries" && counts.inquiries > 0 && <b className="ml-auto rounded-full bg-[#d2ae62] px-[7px] py-[3px] text-[9px] text-[#201c14]">{counts.inquiries}</b>}</button>)}</nav>
       <div className="mt-auto border-t border-[#39362f] px-[10px] pt-[13px] max-[600px]:hidden"><a className="my-2.5 block cursor-pointer px-0.5 py-[7px] text-[11px] text-[#bcb5a8] no-underline" href={import.meta.env.VITE_WEBSITE_URL || "http://localhost:5173"} target="_blank" rel="noreferrer">↗ View website</a><button className="my-2.5 block cursor-pointer border-0 bg-transparent px-0.5 py-[7px] text-[11px] text-[#bcb5a8]" onClick={signOut}>↪ Sign out</button></div>
     </aside>
     <main className="min-w-0">
       <header className="flex h-[76px] items-center justify-between border-b border-line bg-white px-[5vw] max-[600px]:h-[61px] max-[600px]:px-4"><div className="grid gap-[5px]"><span className="font-mono text-[8px] uppercase tracking-[0.16em] text-[#9b875c]">VINYL WINE BAR &amp; SHOP</span><strong className="text-[13px]">{views.find(([key]) => key === active)?.[1]}</strong></div><div className="flex items-center gap-2.5 text-[11px] text-[#666158]"><span className="grid h-[31px] w-[31px] place-items-center rounded-full bg-[#eee8d8] font-bold text-[#74603b]">{(email || "A").slice(0, 1).toUpperCase()}</span></div></header>
       <section className="mx-auto max-w-[1440px] px-[5vw] pb-[70px] pt-[38px] max-[900px]:px-[3vw] max-[600px]:px-[14px] max-[600px]:pb-[45px] max-[600px]:pt-5">
-        {message && <div className="mb-[18px] flex justify-between border border-[#d5e5d9] bg-[#eff8f1] px-4 py-[13px] text-xs text-[#33573b]" role="status">{message}<button className="cursor-pointer border-0 bg-transparent text-lg" aria-label="Dismiss" onClick={() => setMessage("")}>×</button></div>}
         {active === "overview" && <Overview counts={counts} setActive={setActive} />}
-        {active === "pages" && <Pages setMessage={setMessage} onChange={loadCounts} />}
-        {active === "gallery" && <Gallery setMessage={setMessage} onChange={loadCounts} />}
-        {active === "events" && <Events setMessage={setMessage} onChange={loadCounts} />}
-        {active === "inquiries" && <Inquiries setMessage={setMessage} onChange={loadCounts} />}
-        {active === "subscribers" && <Subscribers />}
+        {active === "pages" && <Pages notify={notify} onChange={loadCounts} />}
+        {active === "gallery" && <Gallery notify={notify} onChange={loadCounts} />}
+        {active === "events" && <Events notify={notify} onChange={loadCounts} />}
+        {active === "inquiries" && <Inquiries notify={notify} onChange={loadCounts} />}
+        {active === "subscribers" && <Subscribers notify={notify} />}
       </section>
     </main>
+    <Toast notification={notification} onDismiss={dismissNotification} />
   </div>;
 }
 
@@ -162,7 +202,7 @@ function Overview({ counts, setActive }) {
   </>;
 }
 
-function Pages({ setMessage, onChange }) {
+function Pages({ notify, onChange }) {
   const [pages, setPages] = useState([]);
   const [selected, setSelected] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -172,8 +212,8 @@ function Pages({ setMessage, onChange }) {
       const rows = await request("/admin/pages");
       setPages(rows);
       if (selected) setSelected(rows.find((page) => page.slug === selected.slug) || selected);
-    } catch (cause) { setError(cause.message); }
-  }, [selected]);
+    } catch (cause) { reportError(notify, setError, cause.message); }
+  }, [selected, notify]);
   useEffect(() => { refresh(); }, []);
   const content = selected?.content || {};
   function updateContent(key, value) { setSelected((current) => ({ ...current, content: { ...current.content, [key]: value } })); }
@@ -187,10 +227,10 @@ function Pages({ setMessage, onChange }) {
         method: "PUT",
         body: JSON.stringify({ title: selected.title, metaDescription: selected.metaDescription, content: selected.content })
       });
-      setMessage("Page changes saved.");
+      notify("Page changes saved.");
       await refresh();
       onChange();
-    } catch (cause) { setError(cause.message); }
+    } catch (cause) { reportError(notify, setError, cause.message); }
     finally { setBusy(false); }
   }
   async function uploadImage(file) {
@@ -200,18 +240,18 @@ function Pages({ setMessage, onChange }) {
       const result = await request("/admin/upload", { method: "POST", body: data });
       const imageKey = Object.prototype.hasOwnProperty.call(content, "heroImage") ? "heroImage" : "image";
       updateContent(imageKey, result.url);
-      setMessage("Image uploaded. Save the page to publish it.");
-    } catch (cause) { setError(cause.message); }
+      notify("Image uploaded. Save the page to publish it.");
+    } catch (cause) { reportError(notify, setError, cause.message); }
   }
   async function deletePage() {
     if (!selected || selected.slug === "home" || !window.confirm(`Delete “${selected.title}”? This cannot be undone.`)) return;
     try {
       await request(`/admin/pages/${encodeURIComponent(selected.slug)}`, { method: "DELETE" });
       setSelected(null);
-      setMessage("Page deleted.");
+      notify("Page deleted.");
       await refresh();
       onChange();
-    } catch (cause) { setError(cause.message); }
+    } catch (cause) { reportError(notify, setError, cause.message); }
   }
   const imageField = useMemo(() => Object.keys(content).find((key) => /image/i.test(key)), [content]);
 
@@ -303,7 +343,7 @@ function GalleryModal({ title, onClose, children }) {
   </div>;
 }
 
-function Gallery({ setMessage, onChange }) {
+function Gallery({ notify, onChange }) {
   const [sections, setSections] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -324,11 +364,11 @@ function Gallery({ setMessage, onChange }) {
       setSections(result);
       setError("");
     } catch (cause) {
-      setError(cause.message);
+      reportError(notify, setError, cause.message);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [notify]);
   useEffect(() => { refresh(); }, [refresh]);
   useEffect(() => () => window.clearTimeout(movementTimer.current), []);
 
@@ -346,7 +386,9 @@ function Gallery({ setMessage, onChange }) {
   function saveNewImage(event) {
     event.preventDefault();
     if (!newImage?.src.trim() || !newImage.alt.trim()) {
-      setNewImageError("Add an image URL and descriptive alt text.");
+      const message = "Add an image URL and descriptive alt text.";
+      setNewImageError(message);
+      notify(message, "error");
       return;
     }
     const { id, src, alt, section: sectionTitle } = newImage;
@@ -354,7 +396,7 @@ function Gallery({ setMessage, onChange }) {
       ? { ...section, images: [...section.images, { id, src: src.trim(), alt: alt.trim() }] }
       : section));
     setNewImage(null);
-    setMessage("Image added to the draft. Save the gallery to publish it.");
+    notify("Image added to the draft. Save the gallery to publish it.");
   }
 
   async function uploadNewImage(file) {
@@ -365,8 +407,10 @@ function Gallery({ setMessage, onChange }) {
     try {
       const result = await request("/admin/upload", { method: "POST", body: data });
       setNewImage((current) => current ? { ...current, src: result.url } : current);
+      notify("Image uploaded. Save the gallery to publish it.");
     } catch (cause) {
       setNewImageError(cause.message);
+      notify(cause.message, "error");
     } finally {
       setUploadingNewImage(false);
     }
@@ -410,7 +454,7 @@ function Gallery({ setMessage, onChange }) {
       ? { ...section, images: section.images.filter((item) => item.id !== image.id) }
       : section));
     setPendingDelete(null);
-    setMessage("Image removed from the draft. Save the gallery to publish the change.");
+    notify("Image removed from the draft. Save the gallery to publish the change.");
   }
 
   async function uploadImage(sectionTitle, imageId, file) {
@@ -421,9 +465,9 @@ function Gallery({ setMessage, onChange }) {
     try {
       const result = await request("/admin/upload", { method: "POST", body: data });
       updateImage(sectionTitle, imageId, { src: result.url });
-      setMessage("Image uploaded. Save the gallery to publish it.");
+      notify("Image uploaded. Save the gallery to publish it.");
     } catch (cause) {
-      setError(cause.message);
+      reportError(notify, setError, cause.message);
     } finally {
       setUploadingId("");
     }
@@ -432,18 +476,18 @@ function Gallery({ setMessage, onChange }) {
   async function save(event) {
     event.preventDefault();
     if (sections.some((section) => section.images.some((image) => !image.src.trim() || !image.alt.trim()))) {
-      setError("Every gallery image needs an image URL and descriptive alt text before saving.");
+      reportError(notify, setError, "Every gallery image needs an image URL and descriptive alt text before saving.");
       return;
     }
     setBusy(true);
     setError("");
     try {
       await request("/admin/gallery", { method: "PUT", body: JSON.stringify({ gallerySections: sections }) });
-      setMessage("Gallery saved and published.");
+      notify("Gallery saved and published.");
       await refresh();
       onChange();
     } catch (cause) {
-      setError(cause.message);
+      reportError(notify, setError, cause.message);
     } finally {
       setBusy(false);
     }
@@ -704,7 +748,7 @@ function downloadCsv(filename, columns, rows, getValue) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function Events({ setMessage, onChange }) {
+function Events({ notify, onChange }) {
   const [events, setEvents] = useState([]);
   const [editing, setEditing] = useState(null);
   const [pendingDelete, setPendingDelete] = useState(null);
@@ -724,8 +768,8 @@ function Events({ setMessage, onChange }) {
     { heading: "Status", key: "published" }
   ];
   const refresh = useCallback(async () => {
-    try { setEvents(await request("/admin/events")); } catch (cause) { setError(cause.message); }
-  }, []);
+    try { setEvents(await request("/admin/events")); } catch (cause) { reportError(notify, setError, cause.message); }
+  }, [notify]);
   useEffect(() => { refresh(); }, [refresh]);
   function venueDateInput(value) {
     if (!value) return "";
@@ -796,8 +840,9 @@ function Events({ setMessage, onChange }) {
       };
       downloadCsv(`events-${new Date().toISOString().slice(0, 10)}.csv`, visibleDataColumns, filteredEvents, getValue);
       setError("");
+      notify("Events exported.");
     } catch (cause) {
-      setError(`Could not export events: ${cause.message}`);
+      reportError(notify, setError, `Could not export events: ${cause.message}`);
     }
   }
   async function save(event) {
@@ -810,10 +855,10 @@ function Events({ setMessage, onChange }) {
         body: JSON.stringify(editing)
       });
       setEditing(null);
-      setMessage("Event saved.");
+      notify("Event saved.");
       await refresh();
       onChange();
-    } catch (cause) { setError(cause.message); }
+    } catch (cause) { reportError(notify, setError, cause.message); }
     finally { setBusy(false); }
   }
   async function remove() {
@@ -823,10 +868,10 @@ function Events({ setMessage, onChange }) {
     try {
       await request(`/admin/events/${pendingDelete.id}`, { method: "DELETE" });
       setPendingDelete(null);
-      setMessage("Event deleted.");
+      notify("Event deleted.");
       await refresh();
       onChange();
-    } catch (cause) { setError(cause.message); }
+    } catch (cause) { reportError(notify, setError, cause.message); }
     finally { setBusy(false); }
   }
   return <div className="overflow-hidden rounded-sm border border-[#e3dccd] bg-white shadow-[0_6px_20px_rgba(54,47,35,0.05)]">
@@ -971,7 +1016,7 @@ function Events({ setMessage, onChange }) {
   </div>;
 }
 
-function Inquiries({ setMessage, onChange }) {
+function Inquiries({ notify, onChange }) {
   const [items, setItems] = useState([]);
   const [sort, setSort] = useState(null);
   const [search, setSearch] = useState("");
@@ -992,8 +1037,8 @@ function Inquiries({ setMessage, onChange }) {
     { heading: "Message", key: "message" }
   ];
   const refresh = useCallback(async () => {
-    try { setItems(await request("/admin/inquiries")); } catch (cause) { setError(cause.message); }
-  }, []);
+    try { setItems(await request("/admin/inquiries")); } catch (cause) { reportError(notify, setError, cause.message); }
+  }, [notify]);
   useEffect(() => { refresh(); }, [refresh]);
   function toggleSort(key) {
     setSort((current) => current?.key === key
@@ -1050,15 +1095,16 @@ function Inquiries({ setMessage, onChange }) {
       };
       downloadCsv(`inquiries-${new Date().toISOString().slice(0, 10)}.csv`, visibleDataColumns, filteredItems, getValue);
       setError("");
-    } catch (cause) { setError(`Could not export inquiries: ${cause.message}`); }
+      notify("Inquiries exported.");
+    } catch (cause) { reportError(notify, setError, `Could not export inquiries: ${cause.message}`); }
   }
   async function setStatus(item, status) {
     try {
       await request(`/admin/inquiries/${item.id}`, { method: "PATCH", body: JSON.stringify({ status }) });
-      setMessage("Inquiry updated.");
+      notify("Inquiry updated.");
       await refresh();
       onChange();
-    } catch (cause) { setError(cause.message); }
+    } catch (cause) { reportError(notify, setError, cause.message); }
   }
   return <div className="overflow-hidden rounded-sm border border-[#e3dccd] bg-white shadow-[0_6px_20px_rgba(54,47,35,0.05)]">
     <div className="flex items-center justify-between gap-4 border-b border-[#ebe5d9] bg-[#fbf9f4] px-6 py-5 max-[600px]:px-4">
@@ -1160,7 +1206,7 @@ function Inquiries({ setMessage, onChange }) {
   </div>;
 }
 
-function Subscribers() {
+function Subscribers({ notify }) {
   const [items, setItems] = useState([]);
   const [sort, setSort] = useState(null);
   const [search, setSearch] = useState("");
@@ -1176,7 +1222,9 @@ function Subscribers() {
     { heading: "Consent", key: "consent" },
     { heading: "Joined", key: "createdAt" }
   ];
-  useEffect(() => { request("/admin/subscribers").then(setItems).catch((cause) => setError(cause.message)); }, []);
+  useEffect(() => {
+    request("/admin/subscribers").then(setItems).catch((cause) => reportError(notify, setError, cause.message));
+  }, [notify]);
   function toggleSort(key) {
     setSort((current) => current?.key === key
       ? { key, direction: current.direction === "asc" ? "desc" : "asc" }
@@ -1218,7 +1266,8 @@ function Subscribers() {
       };
       downloadCsv(`subscribers-${new Date().toISOString().slice(0, 10)}.csv`, visibleDataColumns, filteredItems, getValue);
       setError("");
-    } catch (cause) { setError(`Could not export subscribers: ${cause.message}`); }
+      notify("Subscribers exported.");
+    } catch (cause) { reportError(notify, setError, `Could not export subscribers: ${cause.message}`); }
   }
   return <div className="overflow-hidden rounded-sm border border-[#e3dccd] bg-white shadow-[0_6px_20px_rgba(54,47,35,0.05)]">
     <div className="border-b border-[#ebe5d9] bg-[#fbf9f4] px-6 py-5 max-[600px]:px-4">
