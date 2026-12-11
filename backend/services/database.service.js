@@ -42,6 +42,18 @@ const schema = [
     INDEX idx_inquiries_created_at (created_at),
     INDEX idx_inquiries_status (status)
   )`,
+  `CREATE TABLE IF NOT EXISTS inquiry_replies (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    inquiry_id BIGINT UNSIGNED NOT NULL,
+    recipient_email VARCHAR(254) NOT NULL,
+    admin_email VARCHAR(254) NOT NULL,
+    message TEXT NOT NULL,
+    status ENUM('sending','sent','failed') NOT NULL DEFAULT 'sending',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    sent_at TIMESTAMP NULL DEFAULT NULL,
+    INDEX idx_inquiry_replies_inquiry_created (inquiry_id, created_at),
+    CONSTRAINT fk_inquiry_replies_inquiry FOREIGN KEY (inquiry_id) REFERENCES inquiries(id) ON DELETE CASCADE
+  )`,
   `CREATE TABLE IF NOT EXISTS subscribers (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(160) NOT NULL DEFAULT '',

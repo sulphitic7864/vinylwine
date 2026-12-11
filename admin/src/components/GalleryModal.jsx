@@ -7,7 +7,7 @@ export function GalleryUploadIcon() {
   </svg>;
 }
 
-export function GalleryModal({ title, onClose, children }) {
+export function GalleryModal({ title, onClose, children, footer }) {
   const dialogRef = useRef(null);
   useEffect(() => {
     const previousFocus = document.activeElement;
@@ -43,12 +43,13 @@ export function GalleryModal({ title, onClose, children }) {
   return <div className="fixed inset-0 z-[100] grid place-items-center overflow-y-auto bg-[#191714]/70 p-4 backdrop-blur-[2px]" onMouseDown={(event) => {
     if (event.target === event.currentTarget) onClose();
   }}>
-    <section ref={dialogRef} className="my-auto w-full max-w-[620px] overflow-hidden rounded-md border border-[#cdbb92] bg-[#f7f3e8] shadow-[0_24px_70px_rgba(0,0,0,0.32)]" role="dialog" aria-modal="true" aria-labelledby="gallery-modal-title">
-      <header className="flex items-center justify-between gap-4 border-b border-[#e1d8c6] border-t-2 border-t-[#ba944b] px-6 py-4 max-[500px]:px-4">
+    <section ref={dialogRef} className="my-auto flex max-h-[90vh] w-full max-w-[620px] flex-col overflow-hidden rounded-md border border-[#cdbb92] bg-[#f7f3e8] shadow-[0_24px_70px_rgba(0,0,0,0.32)]" role="dialog" aria-modal="true" aria-labelledby="gallery-modal-title">
+      <header className="flex shrink-0 items-center justify-between gap-4 border-b border-[#e1d8c6] border-t-2 border-t-[#ba944b] px-6 py-4 max-[500px]:px-4">
         <h2 className="m-0 font-display text-[25px] font-normal text-[#302b22]" id="gallery-modal-title">{title}</h2>
         <button className="grid h-9 w-9 cursor-pointer place-items-center border border-[#d5c9b2] bg-white text-lg text-[#514b40] transition-colors hover:bg-[#eee8da]" type="button" aria-label="Close dialog" onClick={onClose}>×</button>
       </header>
-      {children}
+      <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+      {footer && <footer className="shrink-0 border-t border-[#e1d8c6] bg-[#f7f3e8] px-6 py-4 max-[500px]:px-4">{footer}</footer>}
     </section>
   </div>;
 }

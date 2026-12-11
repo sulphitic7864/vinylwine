@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { request } from "../api.js";
 import { GalleryModal } from "../components/GalleryModal.jsx";
@@ -11,12 +11,19 @@ export default function Inquiries({ notify, onChange }) {
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState({ type: "all", status: "all" });
   const [density, setDensity] = useState("standard");
-  const [visibleColumns, setVisibleColumns] = useState({ type: true, name: true, email: true, phone: true, createdAt: true, status: true, message: true });
+  const [visibleColumns, setVisibleColumns] = useState({ type: true, name: true, email: true, phone: true, createdAt: true, status: true, message: true, replyCount: true });
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [page, setPage] = useState(0);
   const [activeMenu, setActiveMenu] = useState(null);
   const [menuPosition, setMenuPosition] = useState(null);
   const [selectedInquiry, setSelectedInquiry] = useState(null);
+  const [replies, setReplies] = useState([]);
+  const [replyMessage, setReplyMessage] = useState("");
+  const [replyError, setReplyError] = useState("");
+  const [replyLoading, setReplyLoading] = useState(false);
+  const [sendingReply, setSendingReply] = useState(false);
+  const [replying, setReplying] = useState(false);
+  const repliesRequestId = useRef(0);
   const [error, setError] = useState("");
   const columns = [
     { heading: "Type", key: "type" },
@@ -25,12 +32,37 @@ export default function Inquiries({ notify, onChange }) {
     { heading: "Phone", key: "phone" },
     { heading: "Received", key: "createdAt" },
     { heading: "Status", key: "status" },
-    { heading: "Message", key: "message" }
+    { heading: "Message", key: "message" },
+    { heading: "Replies", key: "replyCount" }
   ];
   const refresh = useCallback(async () => {
     try { setItems(await request("/admin/inquiries")); } catch (cause) { reportError(notify, setError, cause.message); }
   }, [notify]);
   useEffect(() => { refresh(); }, [refresh]);
+  const loadReplies = useCallback(async (inquiryId) => {
+    const requestId = ++repliesRequestId.current;
+    setReplyLoading(true);
+    setReplyError("");
+    try {
+      const result = await request(`/admin/inquiries/${inquiryId}/replies`);
+      if (requestId === repliesRequestId.current) setReplies(result);
+      return result;
+    } catch (cause) {
+      if (requestId === repliesRequestId.current) reportError(notify, setReplyError, cause.message);
+      return null;
+    } finally {
+      if (requestId === repliesRequestId.current) setReplyLoading(false);
+    }
+  }, [notify]);
+  useEffect(() => {
+    if (selectedInquiry) loadReplies(selectedInquiry.id);
+    else {
+      repliesRequestId.current += 1;
+      setReplies([]);
+      setReplyError("");
+      setReplyLoading(false);
+    }
+  }, [selectedInquiry?.id, loadReplies]);
   function toggleSort(key) {
     setSort((current) => current?.key === key
       ? { key, direction: current.direction === "asc" ? "desc" : "asc" }
@@ -44,7 +76,9 @@ export default function Inquiries({ notify, onChange }) {
     return [...items].sort((left, right) => {
       const comparison = sort.key === "createdAt"
         ? new Date(left.createdAt).getTime() - new Date(right.createdAt).getTime()
-        : collator.compare(String(left[sort.key] ?? ""), String(right[sort.key] ?? ""));
+        : sort.key === "replyCount"
+          ? Number(left.replyCount || 0) - Number(right.replyCount || 0)
+          : collator.compare(String(left[sort.key] ?? ""), String(right[sort.key] ?? ""));
       return sort.direction === "asc" ? comparison : -comparison;
     });
   }, [items, sort]);
@@ -54,7 +88,7 @@ export default function Inquiries({ notify, onChange }) {
       const matchesType = filters.type === "all" || item.type === filters.type;
       const matchesStatus = filters.status === "all" || item.status === filters.status;
       const detailText = Object.entries(item.details || {}).map(([key, value]) => `${key} ${Array.isArray(value) ? value.join(" ") : String(value ?? "")}`).join(" ");
-      const searchable = [item.type?.replace("-", " "), item.name, item.email, item.phone, item.status, item.message, detailText, new Date(item.createdAt).toLocaleString()]
+      const searchable = [item.type?.replace("-", " "), item.name, item.email, item.phone, item.status, item.message, item.replyCount, detailText, new Date(item.createdAt).toLocaleString()]
         .join(" ").toLocaleLowerCase();
       return matchesType && matchesStatus && (!query || searchable.includes(query));
     });
@@ -111,6 +145,7 @@ export default function Inquiries({ notify, onChange }) {
       const getValue = (item, key) => {
         if (key === "type") return item.type?.replace("-", " ");
         if (key === "createdAt") return new Date(item.createdAt).toLocaleString();
+        if (key === "replyCount") return Number(item.replyCount || 0);
         return item[key];
       };
       downloadCsv(`inquiries-${new Date().toISOString().slice(0, 10)}.csv`, visibleDataColumns, filteredItems, getValue);
@@ -124,7 +159,36 @@ export default function Inquiries({ notify, onChange }) {
       notify("Inquiry updated.");
       await refresh();
       onChange();
+      return true;
     } catch (cause) { reportError(notify, setError, cause.message); }
+    return false;
+  }
+  async function updateSelectedStatus(status) {
+    const item = selectedInquiry;
+    if (item && await setStatus(item, status)) {
+      setSelectedInquiry((current) => current?.id === item.id ? { ...current, status } : current);
+    }
+  }
+  async function sendReply(event) {
+    event.preventDefault();
+    const inquiry = selectedInquiry;
+    const message = replyMessage.trim();
+    if (!inquiry || !message || sendingReply) return;
+    setSendingReply(true);
+    setReplyError("");
+    try {
+      await request(`/admin/inquiries/${inquiry.id}/replies`, { method: "POST", body: JSON.stringify({ message }) });
+      notify("Reply sent.");
+      setReplyMessage("");
+      setReplying(false);
+    } catch (cause) {
+      reportError(notify, setReplyError, cause.message);
+    } finally {
+      await loadReplies(inquiry.id);
+      await refresh();
+      onChange();
+      setSendingReply(false);
+    }
   }
   return <div className="overflow-hidden rounded-sm border border-[#e3dccd] bg-white shadow-[0_6px_20px_rgba(54,47,35,0.05)]">
     <div className="flex items-center justify-between gap-4 border-b border-[#ebe5d9] bg-[#fbf9f4] px-6 py-5 max-[600px]:px-4">
@@ -175,7 +239,7 @@ export default function Inquiries({ notify, onChange }) {
               {heading}<span className={`text-[11px] ${sort?.key === key ? "text-[#9b7638]" : "text-[#b8b0a1]"}`} aria-hidden="true">{sort?.key === key ? sort.direction === "asc" ? "↑" : "↓" : "↕"}</span>
             </button>
           </th>)}
-          <th className="w-[64px] min-w-[64px] border-b border-[#e8e2d5] bg-[#f8f7f4] px-2 py-3 text-center font-mono text-[9px] uppercase tracking-[0.08em] text-[#797469]" scope="col">Actions</th></tr>
+          <th className="w-[64px] min-w-[64px] border-b border-[#e8e2d5] bg-[#f8f7f4] px-2 py-3 text-center font-mono text-[9px] uppercase tracking-[0.08em] text-[#797469] max-[700px]:w-[56px] max-[700px]:min-w-[56px]" scope="col">Actions</th></tr>
         </thead>
         <tbody>
           {visibleItems.map((item) => (
@@ -187,7 +251,8 @@ export default function Inquiries({ notify, onChange }) {
               {visibleColumns.createdAt && <td className={`min-w-[155px] border-b border-[#eeece6] px-3 text-[#514b40] max-[700px]:hidden ${rowPadding}`}>{new Date(item.createdAt).toLocaleString()}</td>}
               {visibleColumns.status && <td className={`min-w-[110px] border-b border-[#eeece6] px-3 max-[700px]:hidden ${rowPadding}`}><span className={`w-fit rounded-full px-2.5 py-1 font-mono text-[9px] capitalize ${item.status === "new" ? "bg-[#fbf0d7] text-[#815e1f]" : item.status === "read" ? "bg-[#e8f4eb] text-[#356b45]" : "bg-[#f0eee8] text-[#766f62]"}`}>{item.status}</span></td>}
               {visibleColumns.message && <td className={`max-w-[260px] min-w-[190px] border-b border-[#eeece6] px-3 text-[#514b40] max-[700px]:max-w-[170px] max-[700px]:min-w-0 max-[700px]:px-2 ${rowPadding}`}><p className="m-0 line-clamp-2 whitespace-pre-wrap leading-[1.6] [overflow-wrap:anywhere]">{item.message}</p></td>}
-              <td className={`w-[64px] min-w-[64px] border-b border-[#eeece6] px-1 text-center ${rowPadding}`}>
+              {visibleColumns.replyCount && <td className={`w-[64px] min-w-[64px] border-b border-[#eeece6] px-2 text-center text-[#514b40] max-[700px]:w-[52px] max-[700px]:min-w-[52px] max-[700px]:px-1 ${rowPadding}`}><span className="inline-flex min-w-5 justify-center rounded-full bg-[#f5f1e8] px-1.5 py-0.5 font-mono text-[9px] text-[#756446]" aria-label={`${Number(item.replyCount || 0)} ${Number(item.replyCount || 0) === 1 ? "reply" : "replies"}`}>{Number(item.replyCount || 0)}</span></td>}
+              <td className={`w-[64px] min-w-[64px] border-b border-[#eeece6] px-1 text-center max-[700px]:w-[56px] max-[700px]:min-w-[56px] ${rowPadding}`}>
                 <div className="relative flex justify-end" data-inquiry-actions>
                   <button className="ml-auto grid h-9 w-9 cursor-pointer place-items-center rounded-sm border border-transparent text-[#635434] transition hover:border-[#e6dece] hover:bg-[#f5f1e8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ba944b]" type="button" aria-label={`Actions for ${item.name}`} aria-haspopup="menu" aria-expanded={activeMenu === item.id} onClick={(event) => toggleActionsMenu(event, item.id)}>
                     <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -208,12 +273,22 @@ export default function Inquiries({ notify, onChange }) {
     </div>
     <RecordsPagination total={filteredItems.length} rowsPerPage={rowsPerPage} page={currentPage} onRowsPerPageChange={(value) => { setRowsPerPage(value); setPage(0); }} onPageChange={setPage} />
     {activeMenuItem && menuPosition && createPortal(<div className="fixed z-[120] min-w-[160px] rounded-sm border border-[#e1d8c6] bg-white p-1.5 shadow-[0_12px_30px_rgba(37,33,26,0.16)]" style={menuPosition} role="menu" aria-label={`Actions for ${activeMenuItem.name}`} data-inquiry-menu>
-      <button className="w-full cursor-pointer rounded-sm border-0 bg-transparent px-2.5 py-2 text-left text-[10px] font-semibold text-[#53462b] hover:bg-[#f5f1e8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ba944b]" type="button" role="menuitem" onClick={() => { setSelectedInquiry(activeMenuItem); closeActionsMenu(); }}>View details</button>
+      <button className="w-full cursor-pointer rounded-sm border-0 bg-transparent px-2.5 py-2 text-left text-[10px] font-semibold text-[#53462b] hover:bg-[#f5f1e8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ba944b]" type="button" role="menuitem" onClick={() => { setReplying(false); setReplyMessage(""); setReplyError(""); setSelectedInquiry(activeMenuItem); closeActionsMenu(); }}>View details</button>
+      <button className="w-full cursor-pointer rounded-sm border-0 bg-transparent px-2.5 py-2 text-left text-[10px] font-semibold text-[#53462b] hover:bg-[#f5f1e8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ba944b]" type="button" role="menuitem" onClick={() => { setReplying(true); setReplyMessage(""); setReplyError(""); setSelectedInquiry(activeMenuItem); closeActionsMenu(); }}>Reply</button>
       {activeMenuItem.status !== "read" && <button className="w-full cursor-pointer rounded-sm border-0 bg-transparent px-2.5 py-2 text-left text-[10px] font-semibold text-[#53462b] hover:bg-[#f5f1e8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ba944b]" type="button" role="menuitem" onClick={() => { closeActionsMenu(); setStatus(activeMenuItem, "read"); }}>Mark read</button>}
       {activeMenuItem.status !== "archived" && <button className="w-full cursor-pointer rounded-sm border-0 bg-transparent px-2.5 py-2 text-left text-[10px] font-semibold text-[#53462b] hover:bg-[#f5f1e8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ba944b]" type="button" role="menuitem" onClick={() => { closeActionsMenu(); setStatus(activeMenuItem, "archived"); }}>Archive</button>}
       {activeMenuItem.status !== "new" && <button className="w-full cursor-pointer rounded-sm border-0 bg-transparent px-2.5 py-2 text-left text-[10px] font-semibold text-[#53462b] hover:bg-[#f5f1e8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ba944b]" type="button" role="menuitem" onClick={() => { closeActionsMenu(); setStatus(activeMenuItem, "new"); }}>Mark new</button>}
     </div>, document.body)}
-    {selectedInquiry && <GalleryModal title="Inquiry details" onClose={() => setSelectedInquiry(null)}>
+    {selectedInquiry && <GalleryModal title="Inquiry details" onClose={() => { if (!sendingReply) setSelectedInquiry(null); }} footer={
+      <div className="flex flex-wrap justify-end gap-2">
+        {selectedInquiry.status !== "read" && <button className="min-h-9 cursor-pointer rounded-sm border border-[#d5c9b2] bg-white px-3 text-[10px] font-semibold text-[#514b40] transition hover:bg-[#eee8da] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ba944b]" type="button" onClick={() => updateSelectedStatus("read")}>Mark read</button>}
+        {selectedInquiry.status !== "archived" && <button className="min-h-9 cursor-pointer rounded-sm border border-[#d5c9b2] bg-white px-3 text-[10px] font-semibold text-[#514b40] transition hover:bg-[#eee8da] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ba944b]" type="button" onClick={() => updateSelectedStatus("archived")}>Archive</button>}
+        {replying ? <>
+          <button className="min-h-9 cursor-pointer rounded-sm border border-[#d5c9b2] bg-white px-3 text-[10px] font-semibold text-[#514b40] transition hover:bg-[#eee8da] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ba944b] disabled:cursor-not-allowed disabled:opacity-50" type="button" disabled={sendingReply} onClick={() => { setReplying(false); setReplyMessage(""); }}>Cancel</button>
+          <button className="min-h-9 cursor-pointer rounded-sm border border-[#392f1c] bg-[#302d26] px-3 text-[10px] font-semibold text-white transition hover:bg-[#514631] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ba944b] disabled:cursor-not-allowed disabled:opacity-50" type="submit" form="inquiry-reply-form" disabled={sendingReply || !replyMessage.trim()}>{sendingReply ? "Sending…" : "Send reply"}</button>
+        </> : <button className="min-h-9 cursor-pointer rounded-sm border border-[#392f1c] bg-[#302d26] px-3 text-[10px] font-semibold text-white transition hover:bg-[#514631] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ba944b]" type="button" onClick={() => setReplying(true)}>Reply</button>}
+      </div>
+    }>
       <div className="grid gap-5 px-6 py-5 max-[500px]:px-4">
         <div className="grid grid-cols-2 gap-4 max-[500px]:grid-cols-1">
           <div><p className="mb-1 font-mono text-[9px] uppercase tracking-[0.1em] text-[#857a66]">Name</p><p className="m-0 text-[12px] font-semibold text-[#39362f]">{selectedInquiry.name}</p></div>
@@ -233,6 +308,28 @@ export default function Inquiries({ notify, onChange }) {
             <dd className="m-0 break-words text-[#504b43]">{key === "headshotUrl" ? <a className="text-[#635434] hover:underline" href={String(value)} target="_blank" rel="noreferrer">View submitted photo ↗</a> : Array.isArray(value) ? value.join(", ") : String(value)}</dd>
           </div>)}
         </dl>}
+        <section className="border-t border-[#e1d8c6] pt-4" aria-labelledby="inquiry-replies-heading">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <h3 className="m-0 font-mono text-[9px] uppercase tracking-[0.1em] text-[#857a66]" id="inquiry-replies-heading">Replies</h3>
+            <span className="rounded-full bg-[#f0eee8] px-2 py-1 font-mono text-[9px] text-[#766f62]">{replies.filter((reply) => reply.status === "sent").length}</span>
+          </div>
+          {replyLoading ? <p className="m-0 text-[11px] text-[#77736a]" role="status">Loading replies…</p> : replies.length ? <ol className="m-0 grid max-h-56 list-none gap-2 overflow-y-auto p-0">
+            {replies.map((reply) => <li className="rounded-sm border border-[#e8e2d5] bg-white px-3 py-2.5" key={reply.id}>
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <time className="font-mono text-[9px] text-[#827967]" dateTime={reply.sentAt || reply.createdAt}>{new Date(reply.sentAt || reply.createdAt).toLocaleString()}</time>
+                <span className={`font-mono text-[8px] uppercase tracking-[0.08em] ${reply.status === "sent" ? "text-[#356b45]" : reply.status === "failed" ? "text-[#a8392b]" : "text-[#8a6a31]"}`}>{reply.status}</span>
+              </div>
+              <p className="m-0 whitespace-pre-wrap break-words text-[11px] leading-[1.6] text-[#504b43]">{reply.message}</p>
+            </li>)}
+          </ol> : !replyError && <p className="m-0 text-[11px] text-[#77736a]">No replies have been sent yet.</p>}
+          {replyError && <p className="mt-2 text-[11px] text-[#a8392b]" role="alert">{replyError}</p>}
+        </section>
+        {replying && <form className="grid gap-2 border-t border-[#e1d8c6] pt-4" id="inquiry-reply-form" onSubmit={sendReply}>
+          <label className="grid gap-2 font-mono text-[9px] uppercase tracking-[0.1em] text-[#857a66]" htmlFor="inquiry-reply-message">Reply message
+            <textarea className="min-h-28 resize-y rounded-sm border border-[#d8d2c7] bg-white px-3 py-2 font-sans text-[12px] normal-case leading-[1.6] tracking-normal text-[#39362f] outline-none focus:border-[#ba944b] focus:ring-2 focus:ring-[#ba944b]/20" id="inquiry-reply-message" data-autofocus maxLength={5000} required value={replyMessage} onChange={(event) => setReplyMessage(event.target.value)} placeholder={`Write a reply to ${selectedInquiry.email}...`} />
+          </label>
+          <p className="m-0 text-right text-[9px] text-[#827967]">{replyMessage.length}/5000</p>
+        </form>}
       </div>
     </GalleryModal>}
   </div>;

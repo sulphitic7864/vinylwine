@@ -97,7 +97,43 @@ export async function addInquiry(inquiry) {
 
 export async function listInquiries() {
   const [rows] = await pool.execute(
-    "SELECT id, type, name, email, phone, message, details, status, created_at AS createdAt FROM inquiries ORDER BY created_at DESC LIMIT 500"
+    `SELECT i.id, i.type, i.name, i.email, i.phone, i.message, i.details, i.status, i.created_at AS createdAt,
+      (SELECT COUNT(*) FROM inquiry_replies r WHERE r.inquiry_id = i.id AND r.status = 'sent') AS replyCount
+      FROM inquiries i ORDER BY i.created_at DESC LIMIT 500`
+  );
+  return rows;
+}
+
+export async function findInquiryById(id) {
+  const [rows] = await pool.execute(
+    "SELECT id, name, email FROM inquiries WHERE id = ? LIMIT 1",
+    [id]
+  );
+  return rows[0] || null;
+}
+
+export async function addInquiryReply({ inquiryId, recipientEmail, adminEmail, message }) {
+  const [result] = await pool.execute(
+    "INSERT INTO inquiry_replies (inquiry_id, recipient_email, admin_email, message) VALUES (?, ?, ?, ?)",
+    [inquiryId, recipientEmail, adminEmail, message]
+  );
+  return result.insertId;
+}
+
+export async function updateInquiryReplyStatus(id, status) {
+  const [result] = await pool.execute(
+    "UPDATE inquiry_replies SET status = ?, sent_at = IF(? = 'sent', CURRENT_TIMESTAMP, NULL) WHERE id = ?",
+    [status, status, id]
+  );
+  return result.affectedRows > 0;
+}
+
+export async function listInquiryReplies(inquiryId) {
+  const [rows] = await pool.execute(
+    `SELECT id, recipient_email AS recipientEmail, admin_email AS adminEmail, message, status,
+      created_at AS createdAt, sent_at AS sentAt
+      FROM inquiry_replies WHERE inquiry_id = ? ORDER BY created_at ASC, id ASC`,
+    [inquiryId]
   );
   return rows;
 }

@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { defaultGallerySections } from "../config/defaultPages.js";
 import * as siteRepository from "../repositories/site.repository.js";
+import { sendInquiryReply } from "../services/email.service.js";
 
 const asString = (value, max = 1000) => (typeof value === "string" ? value.trim().slice(0, max) : "");
 const parseJson = (value) => typeof value === "string" ? JSON.parse(value) : value;
@@ -190,6 +191,47 @@ export async function updateInquiry(req, res) {
   if (!status || !Number.isInteger(id) || id < 1) return res.status(400).json({ error: "Choose a valid inquiry and status." });
   if (!(await siteRepository.changeInquiryStatus(id, status))) return res.status(404).json({ error: "Inquiry not found." });
   res.json({ message: "Inquiry updated." });
+}
+
+export async function getInquiryReplies(req, res) {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: "Invalid inquiry identifier." });
+  if (!(await siteRepository.findInquiryById(id))) return res.status(404).json({ error: "Inquiry not found." });
+  res.json(await siteRepository.listInquiryReplies(id));
+}
+
+export async function sendInquiryReplyToGuest(req, res) {
+  const id = Number(req.params.id);
+  const message = typeof req.body?.message === "string" ? req.body.message.trim() : "";
+  if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: "Invalid inquiry identifier." });
+  if (!message) return res.status(400).json({ error: "Enter a reply message before sending." });
+  if (message.length > 5000) return res.status(400).json({ error: "A reply cannot exceed 5,000 characters." });
+  const inquiry = await siteRepository.findInquiryById(id);
+  if (!inquiry) return res.status(404).json({ error: "Inquiry not found." });
+
+  const replyId = await siteRepository.addInquiryReply({
+    inquiryId: id,
+    recipientEmail: inquiry.email,
+    adminEmail: asString(req.admin?.email, 254),
+    message
+  });
+  try {
+    await sendInquiryReply({
+      recipient: inquiry.email,
+      recipientName: inquiry.name,
+      replyTo: asString(req.admin?.email, 254) || undefined,
+      message
+    });
+  } catch (error) {
+    await siteRepository.updateInquiryReplyStatus(replyId, "failed");
+    if (error.code === "SMTP_NOT_CONFIGURED") {
+      return res.status(503).json({ error: error.message });
+    }
+    console.error("Could not send inquiry reply:", error);
+    return res.status(502).json({ error: "The reply could not be sent. Check the email service configuration and try again." });
+  }
+  await siteRepository.updateInquiryReplyStatus(replyId, "sent");
+  res.status(201).json({ message: "Reply sent." });
 }
 
 export async function getSubscribers(_req, res) {
