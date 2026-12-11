@@ -1,24 +1,23 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { apiRequest } from "../api.js";
 import Layout from "../components/Layout.jsx";
 import Seo from "../components/Seo.jsx";
-import { defaultGallerySections, image } from "../siteData.js";
+import { defaultGallerySections, galleryCollections, image } from "../siteData.js";
 
-export default function GalleryPage() {
+const emptyImages = [];
+
+export default function GalleryPage({ collectionSlug }) {
   const [sections, setSections] = useState(defaultGallerySections);
   const [galleryError, setGalleryError] = useState("");
-  const [activeSectionIndex, setActiveSectionIndex] = useState(0);
   const [activeIndex, setActiveIndex] = useState(null);
-  const galleryTabs = useMemo(() => [
-    { title: "All", images: sections.flatMap((section) => section.images) },
-    ...sections
-  ], [sections]);
-  const activeImages = galleryTabs[activeSectionIndex]?.images || [];
+  const collection = galleryCollections.find(({ slug }) => slug === collectionSlug);
+  const activeSection = collection && sections.find(({ title }) => title === collection.sectionTitle);
+  const activeImages = activeSection?.images || emptyImages;
   const lightboxOpen = activeIndex !== null;
   const lightboxRef = useRef(null);
   const closeButtonRef = useRef(null);
   const triggerRef = useRef(null);
-  const tabRefs = useRef([]);
   const activeImage = lightboxOpen ? activeImages[activeIndex] : null;
 
   useEffect(() => {
@@ -39,22 +38,9 @@ export default function GalleryPage() {
     return () => { mounted = false; };
   }, []);
 
-  const selectSection = (index) => {
-    setActiveSectionIndex(index);
+  useEffect(() => {
     setActiveIndex(null);
-  };
-
-  const handleTabKeyDown = (event, index) => {
-    let nextIndex = null;
-    if (event.key === "ArrowRight") nextIndex = (index + 1) % galleryTabs.length;
-    if (event.key === "ArrowLeft") nextIndex = (index - 1 + galleryTabs.length) % galleryTabs.length;
-    if (event.key === "Home") nextIndex = 0;
-    if (event.key === "End") nextIndex = galleryTabs.length - 1;
-    if (nextIndex === null) return;
-    event.preventDefault();
-    selectSection(nextIndex);
-    tabRefs.current[nextIndex]?.focus();
-  };
+  }, [collectionSlug]);
 
   useEffect(() => {
     if (!lightboxOpen) return undefined;
@@ -92,74 +78,79 @@ export default function GalleryPage() {
     };
   }, [lightboxOpen, activeImages]);
 
+  const pageTitle = collection ? `${collection.title} · Gallery | Vinyl Wine Bar & Shop` : "Gallery · Vinyl Wine Bar & Shop";
+  const pageDescription = collection?.description || "Explore the Wine Tour Photos and Club Atmosphere galleries at Vinyl Wine Bar & Shop in Alameda.";
+
   return <Layout>
-    <Seo title="Gallery · Vinyl Wine Bar & Shop" description="A look inside Vinyl Wine Bar & Shop in Alameda: good wine, vinyl records, and time well spent." />
+    <Seo title={pageTitle} description={pageDescription} />
     <main className="bg-[#f5f2ec]">
       <section className="relative isolate flex h-[min(43vw,520px)] min-h-[320px] items-center justify-center overflow-hidden bg-[#171512] px-[7vw] pt-[90px] text-center text-[#f5f2ec] max-[640px]:h-[70vw]">
-        <img className="absolute inset-0 -z-10 h-full w-full object-cover object-center opacity-60" src={image.hero} alt="" />
+        <img className="absolute inset-0 -z-10 h-full w-full object-cover object-center opacity-60" src={activeSection?.images[0]?.src || image.hero} alt="" />
         <div className="absolute inset-0 -z-10 bg-black/45" />
-        <h1 className="[font:400_clamp(48px,_7vw,_86px)/1.1_var(--serif)] uppercase tracking-[.08em]">Gallery</h1>
+        <div>
+          <p className="mb-3 font-mono text-[9px] tracking-[.22em] text-[#e7c999]">{collection ? "GALLERY COLLECTION" : "VINYL WINE BAR & SHOP"}</p>
+          <h1 className="[font:400_clamp(42px,_7vw,_86px)/1.1_var(--serif)] uppercase tracking-[.08em] max-[640px]:[font-size:clamp(34px,_10vw,_52px)]">{collection?.title || "Gallery"}</h1>
+        </div>
       </section>
       <section className="mx-auto max-w-[1440px] px-[5vw] py-[68px] max-[640px]:px-[7vw] max-[640px]:py-[48px]">
-        <div className="mb-8 text-center">
-          <p className="mb-3 font-mono text-[9px] tracking-[.2em] text-[#887b64]">VINYL WINE BAR &amp; SHOP</p>
-          <h2 className="[font:400_clamp(32px,_4vw,_48px)/1.15_var(--serif)] text-[#25211a]">Good wine. Good music. Good company.</h2>
-        </div>
         {galleryError && <p className="mb-6 text-center text-xs text-[#8a4c38]" role="alert">{galleryError}</p>}
-        <div className="mx-auto mb-10 grid w-[min(100%,_520px)] grid-cols-3 gap-1 rounded-[7px] border border-[#d8d0c4] bg-[#eae5da] p-1.5 shadow-[0_5px_18px_rgba(37,33,26,0.07)] max-[500px]:w-full" role="tablist" aria-label="Gallery collections">
-          {galleryTabs.map((section, index) => {
-            const selected = activeSectionIndex === index;
-            return <button
-              className={`inline-flex min-h-[52px] items-center justify-center gap-2.5 whitespace-nowrap rounded-[4px] px-3 font-mono text-[10px] tracking-[.13em] transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ba7517] max-[500px]:min-h-[46px] max-[500px]:gap-0.5 max-[500px]:px-1 max-[500px]:text-[8px] max-[500px]:tracking-[.04em] ${selected ? "bg-[#171512] text-[#f5f2ec] shadow-[0_3px_9px_rgba(23,21,18,0.18)]" : "text-[#756d61] hover:bg-[#f5f2ec] hover:text-[#25211a]"}`}
-              id={`gallery-tab-${index}`}
-              type="button"
-              role="tab"
-              key={section.title}
-              ref={(element) => { tabRefs.current[index] = element; }}
-              aria-selected={selected}
-              aria-controls={`gallery-panel-${index}`}
-              aria-label={`${section.title}, ${section.images.length} photos`}
-              tabIndex={selected ? 0 : -1}
-              onClick={() => selectSection(index)}
-              onKeyDown={(event) => handleTabKeyDown(event, index)}
-            >
-              {section.title}<span className={`inline-grid h-[23px] min-w-[23px] place-items-center rounded-full px-1 text-[9px] tracking-normal max-[500px]:h-5 max-[500px]:min-w-5 max-[500px]:px-0.5 max-[500px]:text-[8px] ${selected ? "bg-[#ef9f27]/15 text-[#ef9f27]" : "bg-[#ddd6c9] text-[#776c5d]"}`}>{String(section.images.length).padStart(2, "0")}</span>
-            </button>;
-          })}
-        </div>
-        {galleryTabs.map((section, sectionIndex) => {
-          const selected = activeSectionIndex === sectionIndex;
-          return <section
-            id={`gallery-panel-${sectionIndex}`}
-            key={section.title}
-            role="tabpanel"
-            aria-labelledby={`gallery-tab-${sectionIndex}`}
-            tabIndex={selected ? 0 : -1}
-            hidden={!selected}
-            className="focus-visible:outline-none"
-          >
-            <div className="columns-1 gap-3 sm:columns-2 lg:columns-3 lg:gap-4">
-              {section.images.map(({ id, src, alt }, index) => <button
-                className="group relative mb-3 block w-full cursor-zoom-in break-inside-avoid overflow-hidden border-0 bg-[#e6e1d7] p-0 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ba7517] lg:mb-4"
-                type="button"
-                key={id}
-                onClick={(event) => {
-                  triggerRef.current = event.currentTarget;
-                  setActiveIndex(index);
-                }}
-                aria-label={`Open image ${index + 1} of ${section.images.length}: ${alt}`}
-              >
-                <img className="block h-auto w-full object-cover motion-safe:transition-transform motion-safe:duration-1000 motion-safe:ease-out motion-safe:group-hover:translate-x-1 motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:scale-[1.08]" src={src} alt={alt} loading="lazy" referrerPolicy="no-referrer" />
-                <span className="pointer-events-none absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/15 group-focus-visible:bg-black/15" />
-                <span className="pointer-events-none absolute left-1/2 top-1/2 grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/75 text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none" aria-hidden="true">
-                  <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                    <path d="M12 5v14M5 12h14" />
-                  </svg>
+        {!collection && <>
+          <div className="mb-10 text-center">
+            <p className="mb-3 font-mono text-[9px] tracking-[.2em] text-[#887b64]">GOOD WINE. GOOD MUSIC. GOOD COMPANY.</p>
+            <h2 className="mb-4 [font:400_clamp(32px,_4vw,_48px)/1.15_var(--serif)] text-[#25211a]">Explore the Gallery</h2>
+            <p className="mx-auto max-w-[620px] text-[14px] leading-[1.8] text-[#756d61]">Choose a collection to explore Wine Tour Photos or the Club Atmosphere at Vinyl.</p>
+          </div>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-7">
+            {galleryCollections.map((item) => {
+              const section = sections.find(({ title }) => title === item.sectionTitle);
+              const cover = section?.images[0];
+              return <Link className="group relative block min-h-[340px] overflow-hidden bg-[#171512] text-[#f5f2ec] no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ba7517] max-[640px]:min-h-[290px]" key={item.slug} to={`/gallery/${item.slug}/`}>
+                <img className="absolute inset-0 h-full w-full object-cover opacity-65 transition-transform duration-700 group-hover:scale-[1.04]" src={cover?.src || image.hero} alt={cover?.alt || ""} loading="lazy" referrerPolicy="no-referrer" />
+                <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-black/10" />
+                <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-5 p-7 max-[640px]:p-5">
+                  <span>
+                    <span className="mb-2 block font-mono text-[9px] tracking-[.2em] text-[#e7c999]">GALLERY COLLECTION</span>
+                    <span className="block [font:400_clamp(27px,_3vw,_38px)/1.15_var(--serif)]">{item.title}</span>
+                    <span className="mt-2 block font-mono text-[9px] tracking-[.12em] text-white/75">{String(section?.images.length || 0).padStart(2, "0")} PHOTOS</span>
+                  </span>
+                  <span className="mb-1 shrink-0 font-mono text-[20px] text-[#ef9f27]" aria-hidden="true">↗</span>
                 </span>
-              </button>)}
-            </div>
-          </section>;
-        })}
+              </Link>;
+            })}
+          </div>
+        </>}
+        {collection && <>
+          <div className="mb-7">
+            <Link className="inline-flex items-center gap-2 font-mono text-[9px] tracking-[.16em] text-[#756d61] no-underline transition-colors hover:text-[#ba7517] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ba7517]" to="/gallery/">
+              <span aria-hidden="true">←</span> ALL GALLERIES
+            </Link>
+          </div>
+          <div className="mb-9 text-center">
+            <p className="mb-3 font-mono text-[9px] tracking-[.2em] text-[#887b64]">GALLERY COLLECTION</p>
+            <h2 className="mb-4 [font:400_clamp(32px,_4vw,_48px)/1.15_var(--serif)] text-[#25211a]">{collection.title}</h2>
+            <p className="mx-auto max-w-[620px] text-[14px] leading-[1.8] text-[#756d61]">{collection.description}</p>
+          </div>
+          {activeSection ? <div className="columns-1 gap-3 sm:columns-2 lg:columns-3 lg:gap-4">
+            {activeSection.images.map(({ id, src, alt }, index) => <button
+              className="group relative mb-3 block w-full cursor-zoom-in break-inside-avoid overflow-hidden border-0 bg-[#e6e1d7] p-0 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ba7517] lg:mb-4"
+              type="button"
+              key={id}
+              onClick={(event) => {
+                triggerRef.current = event.currentTarget;
+                setActiveIndex(index);
+              }}
+              aria-label={`Open image ${index + 1} of ${activeSection.images.length}: ${alt}`}
+            >
+              <img className="block h-auto w-full object-cover motion-safe:transition-transform motion-safe:duration-1000 motion-safe:ease-out motion-safe:group-hover:translate-x-1 motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:scale-[1.08]" src={src} alt={alt} loading="lazy" referrerPolicy="no-referrer" />
+              <span className="pointer-events-none absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/15 group-focus-visible:bg-black/15" />
+              <span className="pointer-events-none absolute left-1/2 top-1/2 grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/75 text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none" aria-hidden="true">
+                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+              </span>
+            </button>)}
+          </div> : <p className="text-center text-sm text-[#8a4c38]" role="alert">This gallery collection is not available right now.</p>}
+        </>}
       </section>
       <section className="bg-[#eae5da] px-[7vw] py-[68px] text-center max-[640px]:py-[52px]">
         <p className="mb-3 font-mono text-[9px] tracking-[.2em] text-[#887b64]">BRING VINYL HOME</p>

@@ -33,6 +33,20 @@ export const defaultGallerySections = [
     ]
   }
 ];
+export const galleryCollections = [
+  {
+    slug: "wine-tour-photos",
+    title: "Wine Tour Photos",
+    sectionTitle: "Wine Tours",
+    description: "A look at the bottles, pours, and places that make every wine tour memorable."
+  },
+  {
+    slug: "club-atmosphere",
+    title: "Club Atmosphere",
+    sectionTitle: "Club Atmosphere",
+    description: "The room, the records, and the people who make Vinyl feel like home."
+  }
+];
 export const inquirySubmitClass = "button [min-height:48px] [display:inline-flex] [align-items:center] [justify-content:center] [gap:24px] [padding:0_21px] [border:1px_solid_transparent] [text-decoration:none] [font:500_10px_var(--mono)] [letter-spacing:.12em] [text-transform:uppercase] [cursor:pointer] [transition:background_.2s,_color_.2s,_border-color_.2s] [&_span]:[font-size:15px] [&:disabled]:[opacity:.6] [&:disabled]:[cursor:wait] button-dark [background:var(--ink)] [color:#f5f2ec8c] [&:hover]:[background:#ba7517] [&:hover]:[color:#171512]";
 export const hours = [
   ["Monday", "CLOSED"], ["Tuesday", "5pm to 9pm"], ["Wednesday", "5pm to 9pm"],

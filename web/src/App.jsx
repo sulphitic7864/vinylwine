@@ -12,6 +12,7 @@ import EventPage from "./pages/EventPage.jsx";
 import PrivacyPage from "./pages/PrivacyPage.jsx";
 import CmsPage from "./pages/CmsPage.jsx";
 import NotFound from "./pages/NotFound.jsx";
+import { galleryCollections } from "./siteData.js";
 
 export default function App() {
   return <>
@@ -21,6 +22,7 @@ export default function App() {
       <Route path="/wine-club" element={<WineClubPage />} />
       <Route path="/wine-tours" element={<WineToursPage />} />
       <Route path="/gallery" element={<GalleryPage />} />
+      {galleryCollections.map(({ slug }) => <Route key={slug} path={`/gallery/${slug}`} element={<GalleryPage collectionSlug={slug} />} />)}
       <Route path="/events-and-reservations" element={<EventsAndReservationsPage />} />
       <Route path="/contact-us" element={<ContactPage />} />
       <Route path="/events/*" element={<CalendarPage />} />
