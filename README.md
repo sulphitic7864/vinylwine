@@ -17,7 +17,7 @@ The public website retains the observed WordPress paths (`/wine-club/`, `/wine-t
 ## Local setup
 
 1. Create a MySQL database and application user. Copy `backend/.env.example` to `backend/.env` and set the database credentials and a unique `JWT_SECRET` (at least 32 random characters).
-   Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, and `SMTP_FROM` in `backend/.env` with the email provider's connection details and verified sender address to enable inquiry replies.
+   Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, and `SMTP_FROM` in `backend/.env` with the email provider's connection details and verified sender address to enable admin email replies.
 2. From `backend/`, install dependencies and start the API once to create the schema, including the empty `admin_users` table:
 
    ```sh
@@ -49,8 +49,8 @@ Set `VITE_API_URL` in `web/.env` and `admin/.env` when the API is hosted elsewhe
 - Upload JPG, PNG, or WebP content images (5 MB maximum).
 - Create, edit, publish, and remove events.
 - Review, classify, and archive contact, private-event, selector, Wine Club, wine-tour, and reservation inquiries.
-- Reply to inquiries by email from the admin panel and review the sent-reply history in each inquiry.
-- View newsletter signups and their consent records.
+- Reply to inquiries and opted-in subscribers by email from the admin panel; review reply history and send status for each record.
+- View newsletter signups and their consent records; replies are disabled for subscribers who have not opted in.
 
 ## Production and security
 

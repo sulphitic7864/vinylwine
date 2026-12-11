@@ -32,7 +32,7 @@ function escapeHtml(value) {
   })[character]);
 }
 
-export async function sendInquiryReply({ recipient, recipientName, replyTo, message }) {
+export async function sendBrandedReply({ recipient, recipientName, replyTo, message, subject }) {
   const config = getSmtpConfig();
   const transporter = nodemailer.createTransport({
     host: config.host,
@@ -96,7 +96,7 @@ export async function sendInquiryReply({ recipient, recipientName, replyTo, mess
       from: { name: config.fromName, address: config.from },
       to: recipient,
       replyTo,
-      subject: "Re: Your inquiry to Vinyl Wine Bar & Shop",
+      subject,
       text: `Hi ${recipientName},\n\n${message}\n\nBest,\n${config.fromName}`,
       html
     });

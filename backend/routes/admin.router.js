@@ -7,12 +7,12 @@ import asyncHandler from "../utils/asyncHandler.js";
 
 const router = Router();
 const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: "draft-7", legacyHeaders: false });
-const inquiryReplyLimiter = rateLimit({
+const emailReplyLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 20,
   standardHeaders: "draft-7",
   legacyHeaders: false,
-  handler: (_req, res) => res.status(429).json({ error: "Too many inquiry replies. Try again shortly." })
+  handler: (_req, res) => res.status(429).json({ error: "Too many email replies. Try again shortly." })
 });
 
 router.post("/login", loginLimiter, asyncHandler(adminController.login));
@@ -28,8 +28,10 @@ router.delete("/events/:id", asyncHandler(adminController.deleteEvent));
 router.get("/inquiries", asyncHandler(adminController.getInquiries));
 router.patch("/inquiries/:id", asyncHandler(adminController.updateInquiry));
 router.get("/inquiries/:id/replies", asyncHandler(adminController.getInquiryReplies));
-router.post("/inquiries/:id/replies", inquiryReplyLimiter, asyncHandler(adminController.sendInquiryReplyToGuest));
+router.post("/inquiries/:id/replies", emailReplyLimiter, asyncHandler(adminController.sendInquiryReplyToGuest));
 router.get("/subscribers", asyncHandler(adminController.getSubscribers));
+router.get("/subscribers/:id/replies", asyncHandler(adminController.getSubscriberReplies));
+router.post("/subscribers/:id/replies", emailReplyLimiter, asyncHandler(adminController.sendSubscriberReply));
 router.post("/upload", uploadImage.single("image"), adminController.getUploadedImage);
 
 export default router;

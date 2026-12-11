@@ -2,7 +2,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { defaultGallerySections } from "../config/defaultPages.js";
 import * as siteRepository from "../repositories/site.repository.js";
-import { sendInquiryReply } from "../services/email.service.js";
+import { sendBrandedReply } from "../services/email.service.js";
 
 const asString = (value, max = 1000) => (typeof value === "string" ? value.trim().slice(0, max) : "");
 const parseJson = (value) => typeof value === "string" ? JSON.parse(value) : value;
@@ -216,11 +216,12 @@ export async function sendInquiryReplyToGuest(req, res) {
     message
   });
   try {
-    await sendInquiryReply({
+    await sendBrandedReply({
       recipient: inquiry.email,
       recipientName: inquiry.name,
       replyTo: asString(req.admin?.email, 254) || undefined,
-      message
+      message,
+      subject: "Re: Your inquiry to Vinyl Wine Bar & Shop"
     });
   } catch (error) {
     await siteRepository.updateInquiryReplyStatus(replyId, "failed");
@@ -236,6 +237,49 @@ export async function sendInquiryReplyToGuest(req, res) {
 
 export async function getSubscribers(_req, res) {
   res.json(await siteRepository.listSubscribers());
+}
+
+export async function getSubscriberReplies(req, res) {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: "Invalid subscriber identifier." });
+  if (!(await siteRepository.findSubscriberById(id))) return res.status(404).json({ error: "Subscriber not found." });
+  res.json(await siteRepository.listSubscriberReplies(id));
+}
+
+export async function sendSubscriberReply(req, res) {
+  const id = Number(req.params.id);
+  const message = typeof req.body?.message === "string" ? req.body.message.trim() : "";
+  if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: "Invalid subscriber identifier." });
+  if (!message) return res.status(400).json({ error: "Enter a reply message before sending." });
+  if (message.length > 5000) return res.status(400).json({ error: "A reply cannot exceed 5,000 characters." });
+  const subscriber = await siteRepository.findSubscriberById(id);
+  if (!subscriber) return res.status(404).json({ error: "Subscriber not found." });
+  if (!subscriber.consent) return res.status(403).json({ error: "This subscriber has not consented to email updates." });
+
+  const replyId = await siteRepository.addSubscriberReply({
+    subscriberId: id,
+    recipientEmail: subscriber.email,
+    adminEmail: asString(req.admin?.email, 254),
+    message
+  });
+  try {
+    await sendBrandedReply({
+      recipient: subscriber.email,
+      recipientName: subscriber.name || "there",
+      replyTo: asString(req.admin?.email, 254) || undefined,
+      message,
+      subject: "A note from Vinyl Wine Bar & Shop"
+    });
+  } catch (error) {
+    await siteRepository.updateSubscriberReplyStatus(replyId, "failed");
+    if (error.code === "SMTP_NOT_CONFIGURED") {
+      return res.status(503).json({ error: error.message });
+    }
+    console.error("Could not send subscriber reply:", error);
+    return res.status(502).json({ error: "The reply could not be sent. Check the email service configuration and try again." });
+  }
+  await siteRepository.updateSubscriberReplyStatus(replyId, "sent");
+  res.status(201).json({ message: "Reply sent." });
 }
 
 export function getUploadedImage(req, res) {

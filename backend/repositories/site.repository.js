@@ -138,6 +138,40 @@ export async function listInquiryReplies(inquiryId) {
   return rows;
 }
 
+export async function addSubscriberReply({ subscriberId, recipientEmail, adminEmail, message }) {
+  const [result] = await pool.execute(
+    "INSERT INTO subscriber_replies (subscriber_id, recipient_email, admin_email, message) VALUES (?, ?, ?, ?)",
+    [subscriberId, recipientEmail, adminEmail, message]
+  );
+  return result.insertId;
+}
+
+export async function updateSubscriberReplyStatus(id, status) {
+  const [result] = await pool.execute(
+    "UPDATE subscriber_replies SET status = ?, sent_at = IF(? = 'sent', CURRENT_TIMESTAMP, NULL) WHERE id = ?",
+    [status, status, id]
+  );
+  return result.affectedRows > 0;
+}
+
+export async function findSubscriberById(id) {
+  const [rows] = await pool.execute(
+    "SELECT id, name, email, consent FROM subscribers WHERE id = ? LIMIT 1",
+    [id]
+  );
+  return rows[0] || null;
+}
+
+export async function listSubscriberReplies(subscriberId) {
+  const [rows] = await pool.execute(
+    `SELECT id, recipient_email AS recipientEmail, admin_email AS adminEmail, message, status,
+      created_at AS createdAt, sent_at AS sentAt
+      FROM subscriber_replies WHERE subscriber_id = ? ORDER BY created_at ASC, id ASC`,
+    [subscriberId]
+  );
+  return rows;
+}
+
 export async function changeInquiryStatus(id, status) {
   const [result] = await pool.execute("UPDATE inquiries SET status = ? WHERE id = ?", [status, id]);
   return result.affectedRows > 0;
@@ -152,7 +186,9 @@ export async function addSubscriber(name, email) {
 
 export async function listSubscribers() {
   const [rows] = await pool.execute(
-    "SELECT id, name, email, consent, created_at AS createdAt FROM subscribers ORDER BY created_at DESC"
+    `SELECT s.id, s.name, s.email, s.consent, s.created_at AS createdAt,
+      (SELECT COUNT(*) FROM subscriber_replies r WHERE r.subscriber_id = s.id AND r.status = 'sent') AS replyCount
+      FROM subscribers s ORDER BY s.created_at DESC`
   );
   return rows;
 }

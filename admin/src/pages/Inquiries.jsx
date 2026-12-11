@@ -315,9 +315,14 @@ export default function Inquiries({ notify, onChange }) {
           </div>
           {replyLoading ? <p className="m-0 text-[11px] text-[#77736a]" role="status">Loading replies…</p> : replies.length ? <ol className="m-0 grid max-h-56 list-none gap-2 overflow-y-auto p-0">
             {replies.map((reply) => <li className="rounded-sm border border-[#e8e2d5] bg-white px-3 py-2.5" key={reply.id}>
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <time className="font-mono text-[9px] text-[#827967]" dateTime={reply.sentAt || reply.createdAt}>{new Date(reply.sentAt || reply.createdAt).toLocaleString()}</time>
-                <span className={`font-mono text-[8px] uppercase tracking-[0.08em] ${reply.status === "sent" ? "text-[#356b45]" : reply.status === "failed" ? "text-[#a8392b]" : "text-[#8a6a31]"}`}>{reply.status}</span>
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-[#f0ece4] pb-2">
+                <time className="inline-flex min-w-0 items-center gap-1.5 font-mono text-[9px] tabular-nums text-[#827967]" dateTime={reply.sentAt || reply.createdAt}>
+                  <svg className="h-3 w-3 shrink-0 text-[#a28d61]" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><circle cx="8" cy="8" r="6" /><path d="M8 4.5V8l2.2 1.4" /></svg>
+                  {new Date(reply.sentAt || reply.createdAt).toLocaleString()}
+                </time>
+                <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[8px] uppercase tracking-[0.08em] ${reply.status === "sent" ? "border-[#cfe3d3] bg-[#e8f4eb] text-[#356b45]" : reply.status === "failed" ? "border-[#e8cbc5] bg-[#fbedeb] text-[#a8392b]" : "border-[#e6d9bf] bg-[#fbf0d7] text-[#8a6a31]"}`}>
+                  <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />{reply.status}
+                </span>
               </div>
               <p className="m-0 whitespace-pre-wrap break-words text-[11px] leading-[1.6] text-[#504b43]">{reply.message}</p>
             </li>)}

@@ -28,7 +28,7 @@ export function RecordsToolbar({
   fixedColumnsLabel
 }) {
   const [openMenu, setOpenMenu] = useState("");
-  const toolbarButtonClass = "inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-sm border border-transparent px-2.5 text-[10px] font-semibold text-[#715c36] transition hover:bg-[#f5f1e8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ba944b]";
+  const toolbarButtonClass = "inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-sm border border-transparent px-2.5 text-[10px] font-semibold capitalize text-[#715c36] transition hover:bg-[#f5f1e8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ba944b]";
   const dropdownClass = "absolute left-0 top-full z-30 mt-2 rounded-sm border border-[#e1d8c6] bg-white p-3 shadow-[0_12px_30px_rgba(37,33,26,0.16)]";
   const toggleMenu = (name) => setOpenMenu((current) => current === name ? "" : name);
 
@@ -41,7 +41,7 @@ export function RecordsToolbar({
         {openMenu === "columns" && <div className={`${dropdownClass} w-56`} id="records-columns-menu" role="region" aria-label="Choose table columns">
           <div className="mb-2 flex items-center justify-between border-b border-[#eee9df] pb-2">
             <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-[#857a66]">Visible columns</span>
-            <button className="cursor-pointer border-0 bg-transparent text-[9px] font-semibold text-[#8a6a31] hover:text-[#5b4724]" type="button" onClick={onShowAllColumns}>Show all</button>
+            <button className="cursor-pointer border-0 bg-transparent text-[9px] font-semibold capitalize text-[#8a6a31] hover:text-[#5b4724]" type="button" onClick={onShowAllColumns}>Show all</button>
           </div>
           <div className="grid gap-1.5">
             {columns.map(({ heading, key }) => <label className="flex cursor-pointer items-center gap-2 rounded-sm px-1.5 py-1 text-[11px] text-[#514b40] hover:bg-[#faf7f0]" key={key}>
@@ -60,7 +60,7 @@ export function RecordsToolbar({
         {openMenu === "filters" && <div className={`${dropdownClass} w-[min(280px,80vw)]`} id="records-filters-menu" role="region" aria-label="Filter records">
           <p className="mb-3 border-b border-[#eee9df] pb-2 font-mono text-[9px] uppercase tracking-[0.1em] text-[#857a66]">Filter records</p>
           <div className="grid gap-3">{filterControls}</div>
-          <button className="mt-3 cursor-pointer border-0 bg-transparent p-0 text-[10px] font-semibold text-[#8a6a31] hover:text-[#5b4724] disabled:cursor-not-allowed disabled:opacity-40" type="button" onClick={onClearFilters} disabled={!filterCount}>Clear filters</button>
+          <button className="mt-3 cursor-pointer border-0 bg-transparent p-0 text-[10px] font-semibold capitalize text-[#8a6a31] hover:text-[#5b4724] disabled:cursor-not-allowed disabled:opacity-40" type="button" onClick={onClearFilters} disabled={!filterCount}>Clear filters</button>
         </div>}
       </div>
       <div className="relative">

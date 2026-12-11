@@ -60,6 +60,18 @@ const schema = [
     email VARCHAR(254) NOT NULL UNIQUE,
     consent BOOLEAN NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`,
+  `CREATE TABLE IF NOT EXISTS subscriber_replies (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    subscriber_id BIGINT UNSIGNED NOT NULL,
+    recipient_email VARCHAR(254) NOT NULL,
+    admin_email VARCHAR(254) NOT NULL,
+    message TEXT NOT NULL,
+    status ENUM('sending','sent','failed') NOT NULL DEFAULT 'sending',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    sent_at TIMESTAMP NULL DEFAULT NULL,
+    INDEX idx_subscriber_replies_subscriber_created (subscriber_id, created_at),
+    CONSTRAINT fk_subscriber_replies_subscriber FOREIGN KEY (subscriber_id) REFERENCES subscribers(id) ON DELETE CASCADE
   )`
 ];
 
