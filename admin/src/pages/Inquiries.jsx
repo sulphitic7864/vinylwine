@@ -1,5 +1,7 @@
-import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { request } from "../api.js";
+import { GalleryModal } from "../components/GalleryModal.jsx";
 import { RecordsPagination, RecordsTableIcon, RecordsToolbar, downloadCsv } from "../components/RecordsTable.jsx";
 import { reportError } from "../utils/reportError.js";
 
@@ -12,7 +14,9 @@ export default function Inquiries({ notify, onChange }) {
   const [visibleColumns, setVisibleColumns] = useState({ type: true, name: true, email: true, phone: true, createdAt: true, status: true, message: true });
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [page, setPage] = useState(0);
-  const [expandedIds, setExpandedIds] = useState(() => new Set());
+  const [activeMenu, setActiveMenu] = useState(null);
+  const [menuPosition, setMenuPosition] = useState(null);
+  const [selectedInquiry, setSelectedInquiry] = useState(null);
   const [error, setError] = useState("");
   const columns = [
     { heading: "Type", key: "type" },
@@ -58,20 +62,49 @@ export default function Inquiries({ notify, onChange }) {
   const pageCount = Math.max(1, Math.ceil(filteredItems.length / rowsPerPage));
   const currentPage = Math.min(page, pageCount - 1);
   const visibleItems = filteredItems.slice(currentPage * rowsPerPage, (currentPage + 1) * rowsPerPage);
+  const activeMenuItem = visibleItems.find((item) => item.id === activeMenu);
   const visibleDataColumns = columns.filter(({ key }) => visibleColumns[key]);
   const activeFilterCount = Number(filters.type !== "all") + Number(filters.status !== "all");
   const rowPadding = density === "compact" ? "py-2.5" : density === "comfortable" ? "py-5" : "py-4";
+  function closeActionsMenu() {
+    setActiveMenu(null);
+    setMenuPosition(null);
+  }
+  function toggleActionsMenu(event, itemId) {
+    if (activeMenu === itemId) {
+      closeActionsMenu();
+      return;
+    }
+    const rect = event.currentTarget.getBoundingClientRect();
+    const menuHeight = 140;
+    setMenuPosition({
+      top: rect.bottom + menuHeight > window.innerHeight ? Math.max(8, rect.top - menuHeight) : rect.bottom + 4,
+      left: Math.max(8, Math.min(rect.right - 160, window.innerWidth - 168))
+    });
+    setActiveMenu(itemId);
+  }
+  useEffect(() => {
+    if (!activeMenu) return undefined;
+    function handlePointerDown(event) {
+      if (event.target instanceof Element && !event.target.closest("[data-inquiry-actions], [data-inquiry-menu]")) closeActionsMenu();
+    }
+    function handleKeyDown(event) {
+      if (event.key === "Escape") closeActionsMenu();
+    }
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("resize", closeActionsMenu);
+    window.addEventListener("scroll", closeActionsMenu, true);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("resize", closeActionsMenu);
+      window.removeEventListener("scroll", closeActionsMenu, true);
+    };
+  }, [activeMenu]);
   function updateFilters(nextFilters) {
     setFilters(nextFilters);
     setPage(0);
-  }
-  function toggleExpanded(id) {
-    setExpandedIds((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
   }
   function exportItems() {
     try {
@@ -135,52 +168,36 @@ export default function Inquiries({ notify, onChange }) {
       fixedColumnsLabel="Row actions are always shown."
     />
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[980px] border-collapse text-[11px]">
+      <table className="w-full min-w-[980px] border-collapse text-[11px] max-[700px]:min-w-0">
         <thead>
-          <tr>{columns.filter(({ key }) => visibleColumns[key]).map(({ heading, key }) => <th className="border-b border-[#e8e2d5] bg-[#f8f7f4] px-3 py-3 text-left font-mono text-[9px] uppercase tracking-[0.08em] text-[#797469]" key={key} aria-sort={sort?.key === key ? sort.direction === "asc" ? "ascending" : "descending" : "none"}>
+          <tr>{columns.filter(({ key }) => visibleColumns[key]).map(({ heading, key }) => <th className={`border-b border-[#e8e2d5] bg-[#f8f7f4] px-3 py-3 text-left font-mono text-[9px] uppercase tracking-[0.08em] text-[#797469] ${["email", "phone", "createdAt", "status"].includes(key) ? "max-[700px]:hidden" : ""}`} key={key} aria-sort={sort?.key === key ? sort.direction === "asc" ? "ascending" : "descending" : "none"}>
             <button className="inline-flex cursor-pointer items-center gap-2 border-0 bg-transparent p-1 text-left font-mono text-[9px] uppercase tracking-[0.08em] text-[#797469] transition-colors hover:text-[#9b7638] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ba944b]" type="button" onClick={() => toggleSort(key)}>
               {heading}<span className={`text-[11px] ${sort?.key === key ? "text-[#9b7638]" : "text-[#b8b0a1]"}`} aria-hidden="true">{sort?.key === key ? sort.direction === "asc" ? "↑" : "↓" : "↕"}</span>
             </button>
           </th>)}
-          <th className="border-b border-[#e8e2d5] bg-[#f8f7f4] px-3 py-3 text-left font-mono text-[9px] uppercase tracking-[0.08em] text-[#797469]" scope="col">Actions</th></tr>
+          <th className="w-[64px] min-w-[64px] border-b border-[#e8e2d5] bg-[#f8f7f4] px-2 py-3 text-center font-mono text-[9px] uppercase tracking-[0.08em] text-[#797469]" scope="col">Actions</th></tr>
         </thead>
         <tbody>
-          {visibleItems.map((item) => <Fragment key={item.id}>
-            <tr className="transition-colors hover:bg-[#fcfaf6]">
-              {visibleColumns.type && <td className={`min-w-[115px] border-b border-[#eeece6] px-3 ${rowPadding}`}><span className="w-fit rounded-full bg-[#f0eee8] px-2.5 py-1 font-mono text-[9px] capitalize text-[#766f62]">{item.type.replace("-", " ")}</span></td>}
-              {visibleColumns.name && <td className={`min-w-[135px] border-b border-[#eeece6] px-3 font-semibold text-[#39362f] ${rowPadding}`}>{item.name}</td>}
-              {visibleColumns.email && <td className={`min-w-[190px] border-b border-[#eeece6] px-3 ${rowPadding}`}><a className="text-[#635434] hover:underline" href={`mailto:${encodeURIComponent(item.email)}`}>{item.email}</a></td>}
-              {visibleColumns.phone && <td className={`min-w-[120px] border-b border-[#eeece6] px-3 text-[#514b40] ${rowPadding}`}>{item.phone || "—"}</td>}
-              {visibleColumns.createdAt && <td className={`min-w-[155px] border-b border-[#eeece6] px-3 text-[#514b40] ${rowPadding}`}>{new Date(item.createdAt).toLocaleString()}</td>}
-              {visibleColumns.status && <td className={`min-w-[110px] border-b border-[#eeece6] px-3 ${rowPadding}`}><span className={`w-fit rounded-full px-2.5 py-1 font-mono text-[9px] capitalize ${item.status === "new" ? "bg-[#fbf0d7] text-[#815e1f]" : item.status === "read" ? "bg-[#e8f4eb] text-[#356b45]" : "bg-[#f0eee8] text-[#766f62]"}`}>{item.status}</span></td>}
-              {visibleColumns.message && <td className={`max-w-[260px] min-w-[190px] border-b border-[#eeece6] px-3 text-[#514b40] ${rowPadding}`}><p className="m-0 line-clamp-2 whitespace-pre-wrap leading-[1.6]">{item.message}</p></td>}
-              <td className={`min-w-[240px] border-b border-[#eeece6] px-3 ${rowPadding}`}>
-                <div className="flex flex-wrap items-center gap-1">
-                  <button className="cursor-pointer rounded-sm border border-transparent px-2 py-1.5 text-[10px] font-semibold text-[#53462b] transition hover:border-[#e6dece] hover:bg-[#f5f1e8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ba944b]" type="button" aria-expanded={expandedIds.has(item.id)} onClick={() => toggleExpanded(item.id)}>{expandedIds.has(item.id) ? "Hide details" : "View details"}</button>
-                  {item.status !== "read" && <button className="cursor-pointer rounded-sm border border-transparent px-2 py-1.5 text-[10px] font-semibold text-[#53462b] transition hover:border-[#e6dece] hover:bg-[#f5f1e8]" type="button" onClick={() => setStatus(item, "read")}>Mark read</button>}
-                  {item.status !== "archived" && <button className="cursor-pointer rounded-sm border border-transparent px-2 py-1.5 text-[10px] font-semibold text-[#53462b] transition hover:border-[#e6dece] hover:bg-[#f5f1e8]" type="button" onClick={() => setStatus(item, "archived")}>Archive</button>}
-                  {item.status !== "new" && <button className="cursor-pointer rounded-sm border border-transparent px-2 py-1.5 text-[10px] font-semibold text-[#53462b] transition hover:border-[#e6dece] hover:bg-[#f5f1e8]" type="button" onClick={() => setStatus(item, "new")}>Mark new</button>}
+          {visibleItems.map((item) => (
+            <tr className="transition-colors hover:bg-[#fcfaf6]" key={item.id}>
+              {visibleColumns.type && <td className={`min-w-[115px] border-b border-[#eeece6] px-3 max-[700px]:min-w-[78px] max-[700px]:px-2 ${rowPadding}`}><span className="w-fit rounded-full bg-[#f0eee8] px-2.5 py-1 font-mono text-[9px] capitalize text-[#766f62]">{item.type.replace("-", " ")}</span></td>}
+              {visibleColumns.name && <td className={`min-w-[135px] border-b border-[#eeece6] px-3 font-semibold text-[#39362f] max-[700px]:min-w-[88px] max-[700px]:px-2 ${rowPadding}`}>{item.name}</td>}
+              {visibleColumns.email && <td className={`min-w-[190px] border-b border-[#eeece6] px-3 max-[700px]:hidden ${rowPadding}`}><a className="text-[#635434] hover:underline" href={`mailto:${encodeURIComponent(item.email)}`}>{item.email}</a></td>}
+              {visibleColumns.phone && <td className={`min-w-[120px] border-b border-[#eeece6] px-3 text-[#514b40] max-[700px]:hidden ${rowPadding}`}>{item.phone || "—"}</td>}
+              {visibleColumns.createdAt && <td className={`min-w-[155px] border-b border-[#eeece6] px-3 text-[#514b40] max-[700px]:hidden ${rowPadding}`}>{new Date(item.createdAt).toLocaleString()}</td>}
+              {visibleColumns.status && <td className={`min-w-[110px] border-b border-[#eeece6] px-3 max-[700px]:hidden ${rowPadding}`}><span className={`w-fit rounded-full px-2.5 py-1 font-mono text-[9px] capitalize ${item.status === "new" ? "bg-[#fbf0d7] text-[#815e1f]" : item.status === "read" ? "bg-[#e8f4eb] text-[#356b45]" : "bg-[#f0eee8] text-[#766f62]"}`}>{item.status}</span></td>}
+              {visibleColumns.message && <td className={`max-w-[260px] min-w-[190px] border-b border-[#eeece6] px-3 text-[#514b40] max-[700px]:max-w-[170px] max-[700px]:min-w-0 max-[700px]:px-2 ${rowPadding}`}><p className="m-0 line-clamp-2 whitespace-pre-wrap leading-[1.6] [overflow-wrap:anywhere]">{item.message}</p></td>}
+              <td className={`w-[64px] min-w-[64px] border-b border-[#eeece6] px-1 text-center ${rowPadding}`}>
+                <div className="relative flex justify-end" data-inquiry-actions>
+                  <button className="ml-auto grid h-9 w-9 cursor-pointer place-items-center rounded-sm border border-transparent text-[#635434] transition hover:border-[#e6dece] hover:bg-[#f5f1e8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ba944b]" type="button" aria-label={`Actions for ${item.name}`} aria-haspopup="menu" aria-expanded={activeMenu === item.id} onClick={(event) => toggleActionsMenu(event, item.id)}>
+                    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <circle cx="12" cy="5" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="12" cy="19" r="1.7" />
+                    </svg>
+                  </button>
                 </div>
               </td>
             </tr>
-            {expandedIds.has(item.id) && <tr className="bg-[#fbf9f4]">
-              <td className="border-b border-[#e8e2d5] px-4 py-4" colSpan={visibleDataColumns.length + 1}>
-                <div className="grid gap-3">
-                  <div className="flex flex-wrap gap-x-6 gap-y-2 text-[10px]">
-                    <span><strong className="mr-1 text-[#827967]">Email:</strong><a className="text-[#635434] hover:underline" href={`mailto:${encodeURIComponent(item.email)}`}>{item.email}</a></span>
-                    {item.phone && <span><strong className="mr-1 text-[#827967]">Phone:</strong>{item.phone}</span>}
-                  </div>
-                  <p className="m-0 whitespace-pre-wrap text-[11px] leading-[1.7] text-[#504b43]">{item.message}</p>
-                  {item.details && Object.keys(item.details).length > 0 && <dl className="grid gap-1.5">
-                    {Object.entries(item.details).filter(([, value]) => value).map(([key, value]) => <div className="flex flex-wrap gap-x-2.5 text-[10px]" key={key}>
-                      <dt className="min-w-[95px] text-[#827967]">{key}</dt>
-                      <dd className="m-0 text-[#504b43]">{key === "headshotUrl" ? <a className="text-[#635434]" href={String(value)} target="_blank" rel="noreferrer">View submitted photo ↗</a> : Array.isArray(value) ? value.join(", ") : String(value)}</dd>
-                    </div>)}
-                  </dl>}
-                </div>
-              </td>
-            </tr>}
-          </Fragment>)}
+          ))}
         </tbody>
       </table>
       {!filteredItems.length && !error && <div className="grid justify-items-center gap-2 px-5 py-12 text-center">
@@ -190,5 +207,33 @@ export default function Inquiries({ notify, onChange }) {
       </div>}
     </div>
     <RecordsPagination total={filteredItems.length} rowsPerPage={rowsPerPage} page={currentPage} onRowsPerPageChange={(value) => { setRowsPerPage(value); setPage(0); }} onPageChange={setPage} />
+    {activeMenuItem && menuPosition && createPortal(<div className="fixed z-[120] min-w-[160px] rounded-sm border border-[#e1d8c6] bg-white p-1.5 shadow-[0_12px_30px_rgba(37,33,26,0.16)]" style={menuPosition} role="menu" aria-label={`Actions for ${activeMenuItem.name}`} data-inquiry-menu>
+      <button className="w-full cursor-pointer rounded-sm border-0 bg-transparent px-2.5 py-2 text-left text-[10px] font-semibold text-[#53462b] hover:bg-[#f5f1e8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ba944b]" type="button" role="menuitem" onClick={() => { setSelectedInquiry(activeMenuItem); closeActionsMenu(); }}>View details</button>
+      {activeMenuItem.status !== "read" && <button className="w-full cursor-pointer rounded-sm border-0 bg-transparent px-2.5 py-2 text-left text-[10px] font-semibold text-[#53462b] hover:bg-[#f5f1e8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ba944b]" type="button" role="menuitem" onClick={() => { closeActionsMenu(); setStatus(activeMenuItem, "read"); }}>Mark read</button>}
+      {activeMenuItem.status !== "archived" && <button className="w-full cursor-pointer rounded-sm border-0 bg-transparent px-2.5 py-2 text-left text-[10px] font-semibold text-[#53462b] hover:bg-[#f5f1e8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ba944b]" type="button" role="menuitem" onClick={() => { closeActionsMenu(); setStatus(activeMenuItem, "archived"); }}>Archive</button>}
+      {activeMenuItem.status !== "new" && <button className="w-full cursor-pointer rounded-sm border-0 bg-transparent px-2.5 py-2 text-left text-[10px] font-semibold text-[#53462b] hover:bg-[#f5f1e8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ba944b]" type="button" role="menuitem" onClick={() => { closeActionsMenu(); setStatus(activeMenuItem, "new"); }}>Mark new</button>}
+    </div>, document.body)}
+    {selectedInquiry && <GalleryModal title="Inquiry details" onClose={() => setSelectedInquiry(null)}>
+      <div className="grid gap-5 px-6 py-5 max-[500px]:px-4">
+        <div className="grid grid-cols-2 gap-4 max-[500px]:grid-cols-1">
+          <div><p className="mb-1 font-mono text-[9px] uppercase tracking-[0.1em] text-[#857a66]">Name</p><p className="m-0 text-[12px] font-semibold text-[#39362f]">{selectedInquiry.name}</p></div>
+          <div><p className="mb-1 font-mono text-[9px] uppercase tracking-[0.1em] text-[#857a66]">Type</p><p className="m-0 text-[12px] capitalize text-[#514b40]">{selectedInquiry.type.replace("-", " ")}</p></div>
+          <div><p className="mb-1 font-mono text-[9px] uppercase tracking-[0.1em] text-[#857a66]">Email</p><a className="text-[12px] text-[#635434] hover:underline" href={`mailto:${encodeURIComponent(selectedInquiry.email)}`}>{selectedInquiry.email}</a></div>
+          {selectedInquiry.phone && <div><p className="mb-1 font-mono text-[9px] uppercase tracking-[0.1em] text-[#857a66]">Phone</p><p className="m-0 text-[12px] text-[#514b40]">{selectedInquiry.phone}</p></div>}
+          <div><p className="mb-1 font-mono text-[9px] uppercase tracking-[0.1em] text-[#857a66]">Received</p><p className="m-0 text-[12px] text-[#514b40]">{new Date(selectedInquiry.createdAt).toLocaleString()}</p></div>
+          <div><p className="mb-1 font-mono text-[9px] uppercase tracking-[0.1em] text-[#857a66]">Status</p><p className="m-0 text-[12px] capitalize text-[#514b40]">{selectedInquiry.status}</p></div>
+        </div>
+        <div className="border-t border-[#e1d8c6] pt-4">
+          <p className="mb-2 font-mono text-[9px] uppercase tracking-[0.1em] text-[#857a66]">Message</p>
+          <p className="m-0 whitespace-pre-wrap text-[12px] leading-[1.7] text-[#504b43]">{selectedInquiry.message || "—"}</p>
+        </div>
+        {selectedInquiry.details && Object.keys(selectedInquiry.details).length > 0 && <dl className="m-0 grid gap-2 border-t border-[#e1d8c6] pt-4">
+          {Object.entries(selectedInquiry.details).filter(([, value]) => value).map(([key, value]) => <div className="grid grid-cols-[minmax(95px,auto)_1fr] gap-x-3 text-[11px] max-[500px]:grid-cols-1" key={key}>
+            <dt className="text-[#827967]">{key}</dt>
+            <dd className="m-0 break-words text-[#504b43]">{key === "headshotUrl" ? <a className="text-[#635434] hover:underline" href={String(value)} target="_blank" rel="noreferrer">View submitted photo ↗</a> : Array.isArray(value) ? value.join(", ") : String(value)}</dd>
+          </div>)}
+        </dl>}
+      </div>
+    </GalleryModal>}
   </div>;
 }
