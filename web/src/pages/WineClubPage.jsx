@@ -3,6 +3,7 @@ import InquiryForm from "../components/InquiryForm.jsx";
 import Layout from "../components/Layout.jsx";
 import Seo from "../components/Seo.jsx";
 import { usePage } from "../hooks/usePage.js";
+import { image } from "../siteData.js";
 
 export default function WineClubPage() {
   const { page, error } = usePage("wine-club");
@@ -75,9 +76,9 @@ export default function WineClubPage() {
           ["No Corkage", <>$15 fee <em>waived</em> at the bar</>],
           ["Access", <>Private events &amp; <em>winemaker nights</em></>],
           ["Pause Anytime", <>No lock-in. <em>Always flexible</em>.</>]
-        ].map(([label, detail], index) => <article key={label} className={`flex min-h-[112px] flex-col justify-center border-r border-[#d8d2c8] px-8 py-6 last:border-r-0 max-[900px]:min-h-[105px] max-[900px]:px-6 max-[900px]:py-5 max-[640px]:px-4 ${index < 2 ? "max-[900px]:border-b" : ""} ${index % 2 === 1 ? "max-[900px]:border-r-0" : ""}`}>
-          <span className="mb-3 [font-family:var(--club-mono)] text-[9px] uppercase tracking-[.13em] text-[#84602f]">{label}</span>
-          <strong className="text-[12px] font-medium leading-[1.8] [&_em]:[font-family:var(--serif-display)] [&_em]:font-normal">{detail}</strong>
+        ].map(([label, detail], index) => <article key={label} className={`flex min-h-[112px] flex-col justify-center border-r border-[#d8d2c8] px-8 py-4 last:border-r-0 max-[900px]:min-h-[105px] max-[900px]:px-6 max-[900px]:py-4 max-[640px]:px-4 ${index < 2 ? "max-[900px]:border-b" : ""} ${index % 2 === 1 ? "max-[900px]:border-r-0" : ""}`}>
+          <span className="mb-2 [font-family:var(--club-mono)] text-[11px] uppercase tracking-[.13em] text-[#84602f] max-[640px]:text-[10px]">{label}</span>
+          <strong className="text-[15px] font-medium leading-[1.55] [&_em]:[font-family:var(--serif-display)] [&_em]:font-normal max-[640px]:text-[14px]">{detail}</strong>
         </article>)}
       </section>
       <section id="tiers" className="px-[4.8vw] pb-[88px] pt-[94px] max-[640px]:px-[6vw] max-[640px]:pb-16 max-[640px]:pt-[65px]">
@@ -100,6 +101,7 @@ export default function WineClubPage() {
                 </li>)}
               </ul>
               <a className={`${button} w-full border-[#8c642b] bg-[#8d5818] text-[#fbf2df]! hover:bg-[#a56a1c]`} href="#join">Join {index === 0 ? "The Novice" : "The Nostalgist"} <span aria-hidden="true">→</span></a>
+              {index === 0 && <a className={`${button} mt-3 w-full border-[#8c642b] bg-transparent text-[#633806] hover:bg-[#faeeda]`} href="https://wine.sipspinsavor.com/" target="_blank" rel="noreferrer">Purchase Wine</a>}
             </article>)}
           </div>
         </div>
