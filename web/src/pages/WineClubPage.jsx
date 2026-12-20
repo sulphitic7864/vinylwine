@@ -78,7 +78,7 @@ export default function WineClubPage() {
           ["Pause Anytime", <>No lock-in. <em>Always flexible</em>.</>]
         ].map(([label, detail], index) => <article key={label} className={`flex min-h-[112px] flex-col justify-center border-r border-[#d8d2c8] px-8 py-4 last:border-r-0 max-[900px]:min-h-[105px] max-[900px]:px-6 max-[900px]:py-4 max-[640px]:px-4 ${index < 2 ? "max-[900px]:border-b" : ""} ${index % 2 === 1 ? "max-[900px]:border-r-0" : ""}`}>
           <span className="mb-2 [font-family:var(--club-mono)] text-[11px] uppercase tracking-[.13em] text-[#84602f] max-[640px]:text-[10px]">{label}</span>
-          <strong className="text-[15px] font-medium leading-[1.55] [&_em]:[font-family:var(--serif-display)] [&_em]:font-normal max-[640px]:text-[14px]">{detail}</strong>
+          <strong className="[font-family:var(--serif-display)] text-[14px] font-normal leading-[1.5] [&_em]:italic">{detail}</strong>
         </article>)}
       </section>
       <section id="tiers" className="px-[4.8vw] pb-[88px] pt-[94px] max-[640px]:px-[6vw] max-[640px]:pb-16 max-[640px]:pt-[65px]">
@@ -90,13 +90,13 @@ export default function WineClubPage() {
             {tierData.map((tier, index) => <article key={tier.label} className={`flex flex-col p-[clamp(28px,4.7vw,48px)] ${index === 0 ? "bg-[#f5f2ec] text-[#211f1a]" : "bg-[#0d0a05] text-[#f5f2ec]"}`}>
               <div className={index === 1 ? "mb-4 inline-block w-fit rounded-full bg-[#ba751733] px-3 py-1 [font-family:var(--club-mono)] text-[10px] font-light uppercase leading-[normal] tracking-[.14em] text-[#ef9f27]" : "mb-4 [font-family:var(--club-mono)] text-[9px] uppercase tracking-[.14em] text-[#84602f]"}>{tier.label}</div>
               <h3 className="mb-4 mt-0 min-h-[66px] max-w-[360px] [font-family:var(--serif-display)] text-[25px] font-normal leading-[1.28]">{tier.headline}</h3>
-              <div className="[font-family:var(--serif-display)] text-[36px] leading-none">{tier.price} <small className={`[font-family:var(--club-mono)] text-[10px] ${index === 0 ? "text-[#766f65]" : "text-[#f5f2ec80]"}`}>/ month</small></div>
-              <p className={`mb-5 mt-4 border-b pb-5 text-[12px] font-light leading-[1.8] ${index === 0 ? "border-[#ded9cf] text-[#6a645a]" : "border-[#f5f2ec24] text-[#f5f2ec99]"}`}>{tier.intro}</p>
-              <ul className={`mb-7 mt-0 flex-1 list-none p-0 [&_li]:relative [&_li]:border-b [&_li]:py-[11px] [&_li]:pl-5 [&_li]:text-[11px] [&_li]:leading-[1.5] [&_li]:before:absolute [&_li]:before:left-0 [&_li]:before:content-['—'] ${index === 0 ? "[&_li]:border-[#ebe7de] [&_li]:text-[#504b42] [&_li]:before:text-[#b28b49]" : "[&_li]:border-[#f5f2ec1f] [&_li]:text-[#f5f2ecb8] [&_li]:before:text-[#c28a37]"}`}>
+              <div className={`[font-family:var(--club-mono)] text-[12px] tracking-[.08em] ${index === 0 ? "text-[#6b6860]" : "text-[#c4c1ba]"}`}>{tier.price} <small className="[font-family:var(--club-mono)] text-[12px]">/ month</small></div>
+              <p className={`mb-5 mt-4 border-b pb-5 text-[12px] font-light italic leading-[1.8] ${index === 0 ? "border-[#ded9cf] text-[#6a645a]" : "border-[#f5f2ec24] text-[#f5f2ec99]"}`}>{tier.intro}</p>
+              <ul className={`mb-7 mt-0 flex-1 list-none p-0 [&_li]:relative [&_li]:border-b [&_li]:py-[11px] [&_li]:pl-5 [&_li]:text-[12px] [&_li]:leading-[1.55] [&_li]:before:absolute [&_li]:before:left-0 [&_li]:before:content-['—'] ${index === 0 ? "[&_li]:border-[#d8d4cc] [&_li]:text-[#504b42] [&_li]:before:text-[#b28b49]" : "[&_li]:border-[#f5f2ec33] [&_li]:text-[#f5f2ecb8] [&_li]:before:text-[#c28a37]"}`}>
                 {tier.features.map(([title, detail]) => <li key={title}>
                   <span>{title}</span>
                   {detail && <span className={detail === "$15 Corkage Fee Waived"
-                    ? `mt-[5px] inline-flex items-center rounded-full px-[10px] py-1 [font-family:var(--club-mono)] text-[10px] font-light uppercase leading-[1.55] tracking-[.12em] ${index === 0 ? "bg-[#faeeda] text-[#633806]" : "bg-[#ba751726] text-[#ef9f27]"}`
+                    ? `mt-[5px] flex w-fit items-center rounded-full px-3 py-[5px] [font-family:var(--club-mono)] text-[11px] font-light uppercase leading-[1.55] tracking-[.12em] ${index === 0 ? "bg-[#faeeda] text-[#633806]" : "bg-[#ba751726] text-[#ef9f27]"}`
                     : `mt-1 block text-[10px] leading-[1.6] ${index === 0 ? "text-[#766f65]" : "text-[#f5f2ec80]"}`}>{detail}</span>}
                 </li>)}
               </ul>
@@ -119,7 +119,7 @@ export default function WineClubPage() {
           <div className="mb-5 flex items-center gap-[14px] [font-family:var(--club-mono)] text-[10px] font-light uppercase leading-[normal] tracking-[.2em] text-[#fac775a6] [&::before]:[content:''] [&::before]:h-[.5px] [&::before]:w-5 [&::before]:shrink-0 [&::before]:bg-[#fac77580]">Add-On · Any Tier</div>
           <h3 className="mb-4 mt-0 [font-family:var(--serif-display)] text-[clamp(27px,3vw,36px)] font-normal leading-[1.15]">Not an afterthought. A <em>considered pour</em>.</h3>
           <p className="mb-3 mt-0 text-[12px] font-light leading-[1.8] text-[#f5f2ecb0]">Each month our sommelier selects a single Champagne or sparkling wine from a grower, cooperative, or small house we believe in. These are bottles with a point of view.</p>
-          <p className="mb-7 mt-0 text-[12px] font-light leading-[1.8] text-[#f5f2ec80]">Grower Champagnes. Pét-nats from unexpected places. Blanc de blancs that belong on a turntable. We curate with the same rigor as the main club — we're just adding more carbonation.</p>
+          <p className="mb-7 mt-0 border-t border-[#f5f2ec14] pt-4 [font-family:var(--serif-display)] text-[12px] font-light italic leading-[1.6] text-[#f5f2ec61]">Grower Champagnes. Pét-nats from unexpected places. Blanc de blancs that belong on a turntable. We curate with the same rigor as the main club — we're just adding more carbonation.</p>
           <div className="mb-6 flex items-end gap-3">
             <span className="[font-family:var(--serif-display)] text-[42px] leading-none">$73</span>
             <span className="pb-1 [font-family:var(--club-mono)] text-[9px] text-[#f5f2ec80]">/ month · add to any membership</span>
