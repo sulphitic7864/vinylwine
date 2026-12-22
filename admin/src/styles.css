@@ -1,11 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #191714;
+  --color-ink: #0D0A05;
   --color-line: #e8e5de;
-  --color-gold: #c9a45b;
-  --font-mono: Consolas, "Courier New", monospace;
-  --font-display: "Playfair Display", Georgia, serif;
+  --color-gold: #EF9F27;
+  --color-deep-gold: #BA7517;
+  --color-amber-dark: #8F5810;
+  --color-cream: #F5F2EC;
+  --color-pale-amber: #FAEEDA;
+  --color-light-sand: #F3EEE5;
+  --color-sand: #E6DCCA;
+  --color-submit-ink: #1C1B18;
+  --font-mono: "DM Mono", Consolas, "Courier New", monospace;
+  --font-display: "Playfair", Georgia, serif;
 }
 
 @layer base {
@@ -16,9 +23,9 @@
   body {
     min-width: 320px;
     margin: 0;
-    background: #f5f4f0;
-    color: #24211d;
-    font-family: Arial, sans-serif;
+    background: #F5F2EC;
+    color: #0D0A05;
+    font-family: "DM Sans", Arial, sans-serif;
   }
 
   button,
@@ -36,7 +43,7 @@
   a:focus-visible,
   input:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid #b98f42;
+    outline: 2px solid #EF9F27;
     outline-offset: 2px;
   }
 

@@ -1,19 +1,25 @@
 @import "tailwindcss";
 
 :root {
-  font-family: Arial, sans-serif;
-  color: #24211d;
-  background: #f5f2eb;
+  font-family: "DM Sans", Arial, sans-serif;
+  color: #0D0A05;
+  background: #F5F2EC;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  --ink: #171512;
-  --cream: #f5f2eb;
-  --gold: #c9a45b;
-  --serif: Georgia, "Times New Roman", serif;
-  --serif-display: "Playfair Display", serif;
+  --ink: #0D0A05;
+  --cream: #F5F2EC;
+  --gold: #EF9F27;
+  --deep-gold: #BA7517;
+  --amber-dark: #8F5810;
+  --pale-amber: #FAEEDA;
+  --light-sand: #F3EEE5;
+  --sand: #E6DCCA;
+  --submit-ink: #1C1B18;
+  --serif: "Playfair", Georgia, "Times New Roman", serif;
+  --serif-display: "Playfair", Georgia, "Times New Roman", serif;
   --club-sans: "DM Sans", sans-serif;
   --club-mono: "DM Mono", monospace;
-  --mono: Consolas, "Courier New", monospace;
+  --mono: "DM Mono", Consolas, "Courier New", monospace;
 }
 
 html { scroll-behavior: smooth; scroll-padding-top: 85px; }
