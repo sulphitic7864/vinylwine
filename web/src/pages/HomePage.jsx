@@ -13,6 +13,9 @@ import { usePage } from "../hooks/usePage.js";
 export default function HomePage() {
   const { page, error } = usePage("home");
   const content = page.content;
+  const aboutHeading = content.aboutHeading.split(/(Ordinary)/i).map((part, index) =>
+    part.toLowerCase() === "ordinary" ? <em key={index} className="font-normal">{part}</em> : part
+  );
   return <Layout>
     <Seo title={page.title} description={page.metaDescription} />
     <LocalBusinessData />
@@ -80,13 +83,16 @@ export default function HomePage() {
         <div><span>Reservations</span><strong>Wine Club<br />Members Only</strong></div>
       </section>
       <section className={"story-section [position:relative] [isolation:isolate] [overflow:hidden] [padding:82px_3.8vw] [display:grid] [grid-template-columns:1fr_1fr] [align-items:stretch] [gap:0] [background:#0d0a05] [color:#f5f2ec] max-[900px]:[grid-template-columns:1fr] max-[900px]:[padding:72px_7vw] max-[640px]:[padding:58px_7vw]"}>
-        <img className="pointer-events-none absolute left-0 top-0 z-0 h-full w-1/2 object-cover opacity-[.1] grayscale max-[900px]:w-full max-[900px]:opacity-[.055]" src={image.system} alt="" aria-hidden="true" loading="lazy" />
-        <div className={"story-copy [position:relative] [z-index:1] [padding:16px_5.3vw_16px_0] [&_h2]:[margin:0_0_26px] [&_h2]:[font:400_clamp(42px,_4.7vw,_68px)/1.14_var(--serif)] [&_p]:[color:rgba(245,242,236,.65)] [&_p]:[font-size:18px] [&_p]:[line-height:2.1] [&_p+p]:[margin-top:30px] [&_.tagline]:[display:inline-block] [&_.tagline]:[margin-top:24px] [&_.tagline]:[color:#ef9f27] [&_.tagline]:[font:italic_24px_var(--serif)] max-[900px]:[padding:16px_0_48px]"}>
-          <div className="section-kicker mb-5 text-[9px] uppercase tracking-[.19em] text-[#c28a37] before:mr-5 before:inline-block before:h-px before:w-[42px] before:align-middle before:bg-[#a9874c] before:content-['']">OUR PHILOSOPHY</div>
-          <h2>{content.aboutHeading}</h2>
-          <p>{content.aboutText}</p>
-          <p>We are a vinyl listening wine bar. We have original Kenwood “Kabuki” style speakers imported directly from Japan. This is where wine and music collide.</p>
-          <span className="tagline">Sip. Spin. Savor.</span>
+        <div className={"story-copy [position:relative] [isolation:isolate] [overflow:hidden] [z-index:1] [padding:16px_5.3vw_16px_0] [&_h2]:[margin:0_0_26px] [&_h2]:[font:400_clamp(42px,_4.7vw,_68px)/1.14_var(--serif)] [&_p]:[color:rgba(245,242,236,.65)] [&_p]:[font-size:18px] [&_p]:[line-height:2.1] [&_p+p]:[margin-top:30px] [&_.tagline]:[display:inline-block] [&_.tagline]:[margin-top:24px] [&_.tagline]:[color:#ef9f27] [&_.tagline]:[font:italic_24px_var(--serif)] max-[900px]:[padding:16px_0_48px]"}>
+          <img className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover object-top opacity-[.12]" src={image.system} alt="" aria-hidden="true" loading="lazy" />
+          <div className="pointer-events-none absolute inset-0 z-[1] bg-[rgba(13,10,5,.7)]" aria-hidden="true" />
+          <div className="relative z-[2]">
+            <div className="section-kicker mb-5 text-[9px] uppercase tracking-[.19em] text-[#c28a37] before:mr-5 before:inline-block before:h-px before:w-[42px] before:align-middle before:bg-[#a9874c] before:content-['']">OUR PHILOSOPHY</div>
+            <h2>{aboutHeading}</h2>
+            <p>{content.aboutText}</p>
+            <p>We are a vinyl listening wine bar. We have original Kenwood “Kabuki” style speakers imported directly from Japan. This is where wine and music collide.</p>
+            <span className="tagline">Sip. Spin. Savor.</span>
+          </div>
         </div>
         <div className={"hours-card [position:relative] [z-index:1] [border-left:1px_solid_rgba(245,242,236,.12)] [padding:78px_0_16px_4.4vw] [&_table]:[width:100%] [&_table]:[border-collapse:collapse] [&_table]:[margin-top:28px] [&_tr]:[border-bottom:1px_solid_rgba(245,242,236,.12)] [&_tr:last-child]:[border-bottom:0] [&_th]:[padding:14px_0] [&_th]:[text-align:left] [&_th]:[font-weight:400] [&_th]:[font-size:12px] [&_th]:[letter-spacing:.08em] [&_td]:[padding:14px_0] [&_td]:[font-size:15px] [&_td]:[font-weight:400] [&_td]:[text-align:right] [&>_a]:[display:inline-block] [&>_a]:[margin-top:24px] [&>_a]:[font:10px_var(--mono)] [&>_a]:[letter-spacing:.08em] [&>_a]:[text-decoration:none] [&>_a]:[color:#ef9f27] [&>_a:hover]:[color:#f5f2ec] max-[900px]:[border-left:0] max-[900px]:[border-top:1px_solid_rgba(245,242,236,.12)] max-[900px]:[padding:42px_0_16px] max-[640px]:[padding-top:32px]"}>
           <div className={"section-kicker [font:400_10px_var(--mono)] [letter-spacing:.19em] [text-transform:uppercase] [margin-bottom:20px] [color:#c28a37] [font-size:9px]"}>HOURS</div>
