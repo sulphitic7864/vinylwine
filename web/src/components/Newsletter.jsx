@@ -21,7 +21,7 @@ export default function Newsletter() {
     } finally { setBusy(false); }
   }
   return <section className={"newsletter [position:relative] [isolation:isolate] [overflow:hidden] [padding:86px_22px] [background:#0d0a05] [text-align:center] [color:#f5f2ec] [&_h2]:[margin:0_0_16px] [&_h2]:[font:400_clamp(37px,_3.65vw,_52px)/1.14_var(--serif)] [&_h2_em]:[font-weight:400] [&_h2_em]:[color:#ef9f27] max-[640px]:[padding:64px_7vw]"}>
-    <img className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover" src={image.newsletter} alt="" aria-hidden="true" loading="lazy" />
+    <img className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover" src={image.pour} alt="" aria-hidden="true" loading="lazy" />
     <div className="stay-overlay pointer-events-none absolute inset-0 z-0 bg-[rgba(13,10,5,.9)]" aria-hidden="true" />
     <div className="newsletter-inner relative z-[1] mx-auto w-full max-w-[640px]">
       <h2>Stay In <em>Touch</em></h2>
