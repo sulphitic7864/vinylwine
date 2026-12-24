@@ -1,5 +1,51 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "DM Sans", Arial, sans-serif;
+  --font-mono: "DM Mono", Consolas, "Courier New", monospace;
+  --font-display: "Playfair", Georgia, "Times New Roman", serif;
+}
+
+html, body, #root { font-family: "DM Sans", Arial, sans-serif; }
+h1, h2, h3, h4, h5, h6 { font-family: "Playfair", Georgia, "Times New Roman", serif; }
+button { font-family: "DM Mono", Consolas, "Courier New", monospace; }
+main p, main li, main a:not(.button), main .button, main button {
+  font-size: max(16px, 1em);
+}
+header nav a,
+header nav summary,
+header > a,
+main .calendar-tabs a,
+main .parking-note,
+main .member-note,
+main .event-category,
+main [class~="rounded-full"] {
+  font-size: max(16px, 1em);
+}
+main [class~="rounded-full"] * { font-size: max(16px, 1em); }
+main .contact-details article > span { font-size: max(16px, 1em); }
+.story-copy p { font-size: 18px; }
+.private-img-caption p:last-child { font-size: 20px; }
+.inquiry-form label,
+.inquiry-form legend,
+.inquiry-form [role="group"] > span,
+.inquiry-form small,
+.inquiry-form input,
+.inquiry-form select,
+.inquiry-form textarea,
+.inquiry-form button,
+.inquiry-form h4 {
+  font-size: max(16px, 1em);
+}
+.inquiry-form label,
+.inquiry-form legend,
+.inquiry-form [role="group"] > span { text-transform: capitalize; }
+.inquiry-form .check-label,
+.inquiry-form .choice-group label { text-transform: none; }
+.site-footer :is(a, p, h2, span) { font-size: max(16px, 1em); }
+.site-footer h2 { font-family: "DM Mono", Consolas, "Courier New", monospace; }
+.site-footer p.tagline { font-size: 20px; }
+
 :root {
   font-family: "DM Sans", Arial, sans-serif;
   color: #0D0A05;
