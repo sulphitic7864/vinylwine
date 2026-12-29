@@ -106,9 +106,9 @@ export default function InquiryForm({ type = "contact", tourTrips = [], defaultT
   return <form className={"inquiry-form [&_label]:[display:grid] [&_label]:[gap:8px] [&_label]:[color:#48443c] [&_label]:[font-size:11px] [&_input]:[width:100%] [&_input]:[min-height:47px] [&_input]:[padding:12px] [&_input]:[border:1px_solid_#d4cdc0] [&_input]:[border-radius:0] [&_input]:[background:#faf8f3] [&_input]:[color:#211f1a] [&_select]:[width:100%] [&_select]:[min-height:47px] [&_select]:[padding:12px] [&_select]:[border:1px_solid_#d4cdc0] [&_select]:[border-radius:0] [&_select]:[background:#faf8f3] [&_select]:[color:#211f1a] [&_textarea]:[width:100%] [&_textarea]:[min-height:47px] [&_textarea]:[padding:12px] [&_textarea]:[border:1px_solid_#d4cdc0] [&_textarea]:[border-radius:0] [&_textarea]:[background:#faf8f3] [&_textarea]:[color:#211f1a] [&_textarea]:[resize:vertical] [display:grid] [gap:18px] [&_h3]:[margin:0_0_3px] [&_h3]:[font:400_25px_var(--serif)] [&_label_b]:[color:#92866f] [&_label_b]:[font-size:9px] [&_label_b]:[font-weight:400] [&_button]:[justify-self:start]"} onSubmit={submit}>
     <>
       <h3>{heading}</h3>
-      {isContact ? <fieldset className="min-w-0 border border-[#a3a3a3] px-[2px] pb-[2px]">
-        <legend id="contact-name-label" className="px-[2px] [font-family:var(--club-mono)] text-[9px] font-light uppercase tracking-[.07em] text-[#48443c]">Name <b className="text-[#92866f] font-normal">(Required)</b></legend>
-        <div className="grid gap-2 pt-4">
+      {isContact ? <fieldset className="min-w-0 border-0 p-0">
+        <legend id="contact-name-label" className="mb-2 p-0 [font-family:var(--club-mono)] text-[9px] font-light uppercase tracking-[.07em] text-[#48443c]">Name <b className="text-[#92866f] font-normal">(Required)</b></legend>
+        <div className="grid gap-2">
           <label className="contact-subfield">First<input name="firstName" required autoComplete="given-name" maxLength="80" aria-label="First Name" /></label>
           <label className="contact-subfield">Last<input name="lastName" required autoComplete="family-name" maxLength="80" aria-label="Last Name" /></label>
         </div>
@@ -119,9 +119,9 @@ export default function InquiryForm({ type = "contact", tourTrips = [], defaultT
       </div>
       </> : <label>Name <b>(Required)</b><input name="name" required autoComplete="name" maxLength="160" /></label>}
     </>
-    {isContact ? <fieldset className="min-w-0 border border-[#a3a3a3] px-[2px] pb-[2px]">
-      <legend className="px-[2px] [font-family:var(--club-mono)] text-[9px] font-light uppercase tracking-[.07em] text-[#48443c]">Contact</legend>
-      <div className="grid gap-[18px] pt-4">
+    {isContact ? <fieldset className="min-w-0 border-0 p-0">
+      <legend className="mb-2 p-0 [font-family:var(--club-mono)] text-[9px] font-light uppercase tracking-[.07em] text-[#48443c]">Contact</legend>
+      <div className="grid gap-[18px]">
         <div role="group" aria-labelledby="contact-email-label" className="grid gap-2">
           <span id="contact-email-label" className="[font-family:var(--club-mono)] text-[9px] font-light uppercase tracking-[.07em] text-[#48443c]">Email <b className="text-[#92866f] font-normal">(Required)</b></span>
           <input className="[font-family:var(--club-mono)] text-[9px] font-light" name="email" type="email" required autoComplete="email" maxLength="254" placeholder="Enter Email" aria-label="Email" />
