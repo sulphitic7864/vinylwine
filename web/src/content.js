@@ -51,6 +51,8 @@ export const pages = {
       eyebrow: "Vinyl Wine Bar & Shop",
       headline: "Get in Touch",
       intro: "We’d love to hear from you — whether it’s a question, a reservation, or just to say hello.",
+      contactEmail: "team@sipspinsavor.com",
+      contactPhone: "",
       instagramUrl: "https://www.instagram.com/vinylwinebar",
       facebookUrl: "https://www.facebook.com/vinylwinebar",
       youtubeUrl: "",
