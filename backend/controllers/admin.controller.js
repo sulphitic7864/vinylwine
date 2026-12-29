@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken";
 import { defaultGallerySections } from "../config/defaultPages.js";
 import * as siteRepository from "../repositories/site.repository.js";
 import { sendBrandedReply } from "../services/email.service.js";
+import { isWineTourButtonUrl, validateWineTours } from "../utils/wineTours.js";
 
 const asString = (value, max = 1000) => (typeof value === "string" ? value.trim().slice(0, max) : "");
 const parseJson = (value) => typeof value === "string" ? JSON.parse(value) : value;
@@ -67,12 +68,21 @@ export async function savePage(req, res) {
   if (!/^[a-z0-9-]+$/.test(slug) || title.length < 2 || !content || typeof content !== "object" || Array.isArray(content)) {
     return res.status(400).json({ error: "Page slug, title, and page content are required." });
   }
-  await siteRepository.upsertPage(slug, title, metaDescription, content);
+  let pageContent = content;
+  if (slug === "wine-tours") {
+    if (!["exploreButtonLink", "requestInfoButtonLink"].every((key) => isWineTourButtonUrl(content[key]))) {
+      return res.status(400).json({ error: "Wine tour page buttons must link to an in-page link, a site path, HTTPS, or mailto URL." });
+    }
+    const result = validateWineTours(content.trips, `${req.protocol}://${req.get("host")}`);
+    if (result.error) return res.status(400).json({ error: result.error });
+    pageContent = { ...content, trips: result.value };
+  }
+  await siteRepository.upsertPage(slug, title, metaDescription, pageContent);
   res.json({ message: "Page saved." });
 }
 
 export async function deletePage(req, res) {
-  if (["home", "gallery"].includes(req.params.slug)) return res.status(400).json({ error: "This page cannot be deleted." });
+  if (["home", "gallery", "wine-tours"].includes(req.params.slug)) return res.status(400).json({ error: "This page cannot be deleted." });
   if (!(await siteRepository.removePage(asString(req.params.slug, 100)))) return res.status(404).json({ error: "Page not found." });
   res.status(204).end();
 }

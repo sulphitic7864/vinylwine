@@ -24,7 +24,7 @@ export default function Login({ onLogin, notify }) {
     <form className="w-full max-w-[440px] border border-[#38352f] bg-[#211f1a] p-[46px] text-[#f5f2eb] max-[500px]:p-7" onSubmit={submit}>
       <div className="grid justify-items-start gap-1"><img className="h-8 w-[155px] object-contain object-left" src="/vinyl-logo-gold.webp" alt="Vinyl Wine Bar & Shop" /><span className="font-mono text-[8px] tracking-[0.21em] text-[#9e9788]">ADMINISTRATION</span></div>
       <p className="mt-[46px] font-mono text-[9px] uppercase tracking-[0.16em] text-[#9b875c]">WELCOME BACK</p><h1 className="my-2.5 font-display text-[42px] font-normal leading-[1.1]">Sign in</h1>
-      <p className="mb-[27px] mt-0 text-[13px] leading-[1.7] text-[#b7b1a7]">Manage your pages, gallery images, events, and guest messages.</p>
+      <p className="mb-[27px] mt-0 text-[13px] leading-[1.7] text-[#b7b1a7]">Manage your pages, wine trips, gallery images, events, and guest messages.</p>
       <label className="my-[18px] grid gap-2 text-[11px] font-semibold">Email address<input className="border-[#49463e] bg-[#191815] text-white" name="email" type="email" autoComplete="username" required /></label>
       <div className="my-[18px] grid gap-2 text-[11px] font-semibold">
         <label htmlFor="admin-password">Password</label>

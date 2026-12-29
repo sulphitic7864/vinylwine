@@ -1,11 +1,16 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { apiRequest } from "../api.js";
 import { choiceGroupClass, inquirySubmitClass } from "../siteData.js";
+import { getWineTourOptionLabel } from "../wineTours.js";
 
-export default function InquiryForm({ type = "contact" }) {
+export default function InquiryForm({ type = "contact", tourTrips = [], defaultTourId = "" }) {
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const [messageLength, setMessageLength] = useState(0);
+  const [selectedTourIds, setSelectedTourIds] = useState(() => defaultTourId ? [defaultTourId] : []);
+  useEffect(() => {
+    setSelectedTourIds(defaultTourId ? [defaultTourId] : []);
+  }, [defaultTourId]);
   const isContact = type === "contact";
   const isEvent = type === "private-event";
   const isReservation = type === "reservation";
@@ -14,6 +19,11 @@ export default function InquiryForm({ type = "contact" }) {
   const isSelector = type === "selector";
   const hasNames = isEvent || isReservation || isClub || isTour || isSelector;
   const heading = isEvent || isClub || isTour ? "Your Details" : isReservation ? "Request a Table" : isSelector ? "Your Selector Application" : "Send a Message";
+  function toggleTourInterest(tourId, checked) {
+    setSelectedTourIds((current) => checked
+      ? [...new Set([...current, tourId])]
+      : current.filter((id) => id !== tourId));
+  }
   async function submit(event) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -44,9 +54,10 @@ export default function InquiryForm({ type = "contact" }) {
       details = { membershipTier: data.get("membershipTier"), bubblesDrop: data.get("bubblesDrop"), tourInterest: data.getAll("tourInterest") };
     }
     if (isTour) {
-      const tourInterests = data.getAll("tourInterest").map((value) => String(value));
+      const tourIds = data.getAll("tourInterest").map((value) => String(value));
+      const tourInterests = tourIds.map((id) => tourTrips.find((trip) => trip.id === id)).filter(Boolean).map(getWineTourOptionLabel);
       message ||= `Wine tour information request${tourInterests.length ? `: ${tourInterests.join(", ")}` : ""}`;
-      details = { wineClubMember: data.get("wineClubMember"), tourInterest: tourInterests };
+      details = { wineClubMember: data.get("wineClubMember"), tourInterest: tourIds };
     }
     if (isSelector) {
       message = String(data.get("setDescription") || "").trim();
@@ -136,7 +147,11 @@ export default function InquiryForm({ type = "contact" }) {
     {isClub && <>
       <label>Membership Tier <b>(Required)</b><select name="membershipTier" required defaultValue=""><option value="">Select a tier</option><option value="The Novice — $69/month">The Novice — $69/month</option><option value="The Nostalgist — $149/month">The Nostalgist — $149/month</option></select></label>
       <label>Bubbles Drop Add-On <select name="bubblesDrop" defaultValue=""><option value="">Add Bubbles Drop?</option><option value="Yes — Add Bubbles Drop ($63/month)">Yes — Add Bubbles Drop ($63/month)</option><option value="No thanks">No thanks</option></select></label>
-      <fieldset className={choiceGroupClass}><legend>Wine Tour Interest</legend>{["The Pressing: Champagne, Burgundy & Bordeaux, September 27 to October 7, 2027", "Lombardy & Piedmont, Italy — 2027", "Spain & Portugal — 2027", "Burgundy & Rhône — 2027"].map((tour) => <label key={tour}><input type="checkbox" name="tourInterest" value={tour} /><span className="!text-[16px]">{tour}</span></label>)}</fieldset>
+      <fieldset className={choiceGroupClass}>
+        <legend>Wine Tour Interest</legend>
+        {tourTrips.map((tour) => <label key={tour.id}><input type="checkbox" name="tourInterest" value={tour.id} checked={selectedTourIds.includes(tour.id)} onChange={(event) => toggleTourInterest(tour.id, event.target.checked)} /><span className="!text-[16px]">{getWineTourOptionLabel(tour)}</span></label>)}
+        {!tourTrips.length && <p className="m-0 px-2 py-2 text-[14px] text-[#5C5850]">No trips are currently listed.</p>}
+      </fieldset>
       <label>Anything you'd like us to know?<textarea name="message" rows="3" maxLength="1000" /></label>
     </>}
     {isTour && <>
@@ -147,7 +162,8 @@ export default function InquiryForm({ type = "contact" }) {
       </fieldset>
       <fieldset className={choiceGroupClass}>
         <legend>Wine Tour Interest</legend>
-        {["The Pressing: Champagne, Burgundy & Bordeaux, September 27 to October 7, 2027", "Burgundy & Rhône — April 12-19, 2027", "Loire, Cognac & Bordeaux — September 1 - 7, 2027", "Lombardy & Piedmont, Italy — 2027"].map((tour) => <label key={tour}><input type="checkbox" name="tourInterest" value={tour} defaultChecked={tour.startsWith("The Pressing:")} /><span className="!text-[16px]">{tour}</span></label>)}
+        {tourTrips.map((tour) => <label key={tour.id}><input type="checkbox" name="tourInterest" value={tour.id} checked={selectedTourIds.includes(tour.id)} onChange={(event) => toggleTourInterest(tour.id, event.target.checked)} /><span className="!text-[16px]">{getWineTourOptionLabel(tour)}</span></label>)}
+        {!tourTrips.length && <p className="m-0 px-2 py-2 text-[14px] text-[#5C5850]">No trips are currently listed.</p>}
         <p className="m-0 px-2 pt-2 text-[10px] italic leading-[1.6] text-[#70695e]">Let us know which trips you're interested in — we'll reach out with details.</p>
       </fieldset>
     </>}

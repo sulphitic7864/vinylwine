@@ -4,6 +4,7 @@ import Toast from "./components/Toast.jsx";
 import Login from "./pages/Login.jsx";
 import Overview from "./pages/Overview.jsx";
 import Pages from "./pages/Pages.jsx";
+import Trips from "./pages/Trips.jsx";
 import Gallery from "./pages/Gallery.jsx";
 import Events from "./pages/Events.jsx";
 import Inquiries from "./pages/Inquiries.jsx";
@@ -12,6 +13,7 @@ import Subscribers from "./pages/Subscribers.jsx";
 const views = [
   ["overview", "Overview", "⌂"],
   ["pages", "Pages", "▤"],
+  ["trips", "Trips", "◈"],
   ["gallery", "Gallery", "▧"],
   ["events", "Events", "◷"],
   ["inquiries", "Inquiries", "✉"],
@@ -105,6 +107,7 @@ export default function App() {
       <section className="mx-auto max-w-[1440px] px-[5vw] pb-[70px] pt-[38px] max-[900px]:px-[3vw] max-[600px]:px-[14px] max-[600px]:pb-[45px] max-[600px]:pt-5">
         {active === "overview" && <Overview counts={counts} setActive={setActive} />}
         {active === "pages" && <Pages notify={notify} onChange={loadCounts} />}
+        {active === "trips" && <Trips notify={notify} onChange={loadCounts} />}
         {active === "gallery" && <Gallery notify={notify} onChange={loadCounts} />}
         {active === "events" && <Events notify={notify} onChange={loadCounts} />}
         {active === "inquiries" && <Inquiries notify={notify} onChange={loadCounts} />}

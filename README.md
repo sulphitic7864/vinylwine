@@ -46,11 +46,22 @@ Set `VITE_API_URL` in `web/.env` and `admin/.env` when the API is hosted elsewhe
 
 - Sign in with an active account from the database's `admin_users` table.
 - Edit page titles, search descriptions, content, and images; add or remove custom pages.
+- Manage wine trips from **Trips**: edit trip details, dates, stops, inclusions, prices, photos, and calls to action; reorder, hide, or remove trips; and set each trip to Reserve Now, Join the Waitlist, or Sold Out. A saved trip is the single source used by the Wine Tours page and both Wine Tours and Wine Club inquiry forms.
 - Upload JPG, PNG, or WebP content images (5 MB maximum).
 - Create, edit, publish, and remove events.
 - Review, classify, and archive contact, private-event, selector, Wine Club, wine-tour, and reservation inquiries.
 - Reply to inquiries and opted-in subscribers by email from the admin panel; review reply history and send status for each record.
 - View newsletter signups and their consent records; replies are disabled for subscribers who have not opted in.
+
+### Wine trip management handoff
+
+1. Sign in to the admin panel using an active Vinyl account, then open **Trips**.
+2. Expand a trip to edit its title, dates, description, itinerary, highlights, inclusions, price, photo and alt text, availability, and button labels and links. Upload a photo or paste an HTTPS image URL.
+3. Use the up/down arrows to change trip order. The first visible trip is featured on the Wine Tours page. **Hide** keeps a trip as an editable draft and removes it from the public page and both forms. **Remove** deletes it from the draft; confirm and save to publish that removal.
+4. Choose **Reserve Now**, **Join the Waitlist**, or **Sold Out** under Availability. Sold Out trips stay listed, but their reservation button is disabled. Save and publish to update the public page and both inquiry forms together.
+5. Edit the Wine Tours hero introduction and its two top buttons under **Pages → Wine Tours**; trip details belong in **Trips**.
+
+Before launch, an authorized administrator must provision Vinyl's account using the chosen email and the process in Local setup, then share the login through an approved secure channel. Have Vinyl sign in on staging, make a temporary change to a published trip's date label, save, confirm the updated text on the Wine Tours page and both forms, and restore the original value. Do not treat the handoff as complete until Vinyl has performed this test edit and the production account has been securely delivered.
 
 ## Production and security
 

@@ -1,4 +1,5 @@
 import * as siteRepository from "../repositories/site.repository.js";
+import { getWineTourInquiryLabel } from "../utils/wineTours.js";
 
 const asString = (value, max = 1000) => (typeof value === "string" ? value.trim().slice(0, max) : "");
 const emailIsValid = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 254;
@@ -49,17 +50,19 @@ export async function submitInquiry(req, res) {
   if (type === "wine-club" && !["The Novice — $69/month", "The Nostalgist — $149/month"].includes(submittedDetails.membershipTier)) {
     return res.status(400).json({ error: "Choose a Wine Club membership tier." });
   }
-  const allowedTours = [
-    "The Pressing: Champagne, Burgundy & Bordeaux, September 27 to October 7, 2027",
-    "Burgundy & Rhône — April 12-19, 2027",
-    "Loire, Cognac & Bordeaux — September 1 - 7, 2027",
-    "Lombardy & Piedmont, Italy — 2027"
-  ];
-  const tourInterests = Array.isArray(submittedDetails.tourInterest)
-    ? submittedDetails.tourInterest
-    : [submittedDetails.tourInterest];
-  if (type === "wine-tour" && (!tourInterests.length || tourInterests.some((tour) => !allowedTours.includes(tour)))) {
-    return res.status(400).json({ error: "Choose a wine tour to receive information about." });
+  if (type === "wine-tour" || type === "wine-club") {
+    const rawTourIds = submittedDetails.tourInterest;
+    const tourIds = Array.isArray(rawTourIds) ? rawTourIds : rawTourIds == null || rawTourIds === "" ? [] : [rawTourIds];
+    const toursPage = await siteRepository.findPage("wine-tours");
+    const visibleTrips = Array.isArray(toursPage?.content?.trips)
+      ? toursPage.content.trips.filter((trip) => trip?.visible !== false)
+      : [];
+    const tripsById = new Map(visibleTrips.map((trip) => [trip.id, trip]));
+    const invalidSelection = tourIds.some((id) => typeof id !== "string" || !tripsById.has(id));
+    if (invalidSelection || (type === "wine-tour" && visibleTrips.length > 0 && tourIds.length === 0) || new Set(tourIds).size !== tourIds.length) {
+      return res.status(400).json({ error: "Choose a current wine tour to receive information about." });
+    }
+    submittedDetails.tourInterest = tourIds.map((id) => getWineTourInquiryLabel(tripsById.get(id)));
   }
   const requestedDate = submittedDetails.requestedDate;
   const parsedRequestedDate = new Date(`${requestedDate}T00:00:00Z`);

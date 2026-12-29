@@ -4,10 +4,14 @@ import Layout from "../components/Layout.jsx";
 import Seo from "../components/Seo.jsx";
 import { usePage } from "../hooks/usePage.js";
 import { image } from "../siteData.js";
+import { getVisibleWineTrips } from "../wineTours.js";
 
 export default function WineClubPage() {
   const { page, error } = usePage("wine-club");
+  const { page: toursPage, error: toursError } = usePage("wine-tours");
   const { content } = page;
+  const tourTrips = getVisibleWineTrips(toursPage.content?.trips);
+  const pageError = error || toursError;
   const headlineWords = content.headline.split(/\s+/);
   const firstHeadlineWord = headlineWords.shift();
   const lastHeadlineWord = headlineWords.pop();
@@ -48,7 +52,7 @@ export default function WineClubPage() {
   return <Layout>
     <Seo title={page.title} description={page.metaDescription} />
     <main className="bg-[#0d0a05] [font-family:var(--club-sans)] text-[#f5f2ec]">
-      {error && <p className="m-0 bg-[#ece5d7] p-3 text-sm text-[#70685e]" role="status">Displaying saved site content. The live content service is unavailable: {error}</p>}
+      {pageError && <p className="m-0 bg-[#ece5d7] p-3 text-sm text-[#70685e]" role="status">Displaying saved site content. The live content service is unavailable: {pageError}</p>}
       <section className="relative flex min-h-[min(700px,50vw)] items-start overflow-hidden bg-[#0d0a05] max-[640px]:min-h-[580px]" aria-labelledby="wine-club-title">
         <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 1440 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <circle cx="1100" cy="350" r="380" fill="none" stroke="#98713a" strokeOpacity=".27" />
@@ -160,7 +164,7 @@ export default function WineClubPage() {
           <div className="border border-[#ded8cc] bg-[#fffdf8] p-[clamp(24px,4vw,44px)] text-[#211f1a] shadow-[0_20px_55px_rgba(33,31,26,0.08)]">
             <div className="mb-6 flex items-center justify-between gap-4 border-b border-[#d8d4ca] pb-4 [font-family:var(--club-mono)] text-[9px] uppercase tracking-[.16em] text-[#84602f]"><span>Membership request</span><span className="text-[12px] text-[#5C5850]">Let’s get started</span></div>
             <div className="[&_form]:border-0 [&_form]:pt-0 [&_form_h3]:mb-5 [&_form_h3]:mt-0 [&_form_h3]:[font-family:var(--serif-display)] [&_form_h3]:text-[21px] [&_form_h3]:font-normal [&_form_label]:[font-family:var(--club-mono)] [&_form_label]:text-[9px] [&_form_label]:font-light [&_form_label]:uppercase [&_form_label]:tracking-[.07em] [&_form_input]:min-h-[38px] [&_form_select]:min-h-[38px] [&_form_textarea]:min-h-[115px] [&_form_button]:w-full [&_form_button]:justify-self-stretch [&_form_button]:bg-[#171512]">
-              <InquiryForm type="wine-club" />
+              <InquiryForm type="wine-club" tourTrips={tourTrips} />
             </div>
           </div>
         </div>

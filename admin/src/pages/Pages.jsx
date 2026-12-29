@@ -44,7 +44,7 @@ export default function Pages({ notify, onChange }) {
     } catch (cause) { reportError(notify, setError, cause.message); }
   }
   async function deletePage() {
-    if (!selected || selected.slug === "home" || !window.confirm(`Delete “${selected.title}”? This cannot be undone.`)) return;
+    if (!selected || ["home", "wine-tours"].includes(selected.slug) || !window.confirm(`Delete “${selected.title}”? This cannot be undone.`)) return;
     try {
       await request(`/admin/pages/${encodeURIComponent(selected.slug)}`, { method: "DELETE" });
       setSelected(null);
@@ -68,12 +68,12 @@ export default function Pages({ notify, onChange }) {
         {selected.slug === "" && <label className="my-[15px] grid gap-2 text-[11px] font-semibold">URL slug<input value={selected.slug} onChange={(event) => setSelected({ ...selected, slug: event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-") })} placeholder="our-story" required pattern="[a-z0-9-]+" /></label>}
         <label className="my-[15px] grid gap-2 text-[11px] font-semibold">Page title<input value={selected.title} onChange={(event) => setSelected({ ...selected, title: event.target.value })} maxLength="200" required /></label>
         <label className="my-[15px] grid gap-2 text-[11px] font-semibold">Search description<textarea value={selected.metaDescription || ""} onChange={(event) => setSelected({ ...selected, metaDescription: event.target.value })} maxLength="320" rows="2" /></label>
-        {Object.entries(content).map(([key, value]) => <label className="my-[15px] grid gap-2 text-[11px] font-semibold" key={key}>{key === "navigation" || key === "footerNavigation" ? `${key === "navigation" ? "Main menu" : "Footer menu"} links (one per line: Label|/path)` : key.replace(/([A-Z])/g, " $1").replace(/^./, (letter) => letter.toUpperCase())}
+        {Object.entries(content).filter(([key]) => selected.slug !== "wine-tours" || key !== "trips").map(([key, value]) => <label className="my-[15px] grid gap-2 text-[11px] font-semibold" key={key}>{key === "navigation" || key === "footerNavigation" ? `${key === "navigation" ? "Main menu" : "Footer menu"} links (one per line: Label|/path)` : key.replace(/([A-Z])/g, " $1").replace(/^./, (letter) => letter.toUpperCase())}
           {/intro|text|heading|headline|description|navigation/i.test(key) ? <textarea value={typeof value === "string" ? value : JSON.stringify(value)} onChange={(event) => updateContent(key, event.target.value)} rows={key.toLowerCase().includes("text") || key.toLowerCase().includes("intro") || key.toLowerCase().includes("navigation") ? 4 : 2} /> : <input type={key === "contactEmail" ? "email" : key === "contactPhone" ? "tel" : undefined} value={typeof value === "string" ? value : JSON.stringify(value)} onChange={(event) => updateContent(key, event.target.value)} />}
         </label>)}
         {imageField && <label className="my-[15px] grid gap-2 border border-dashed border-[#c9c4b8] bg-[#faf9f6] p-[14px] text-[10px] font-semibold text-[#797367]">Replace page image (JPG, PNG, WebP · 5 MB max)<input className="border-0 bg-transparent py-[5px]" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => event.target.files?.[0] && uploadImage(event.target.files[0])} /></label>}
         {error && <p className="text-xs leading-relaxed text-[#a8392b]" role="alert">{error}</p>}
-        <div className="mt-5 flex items-center gap-2.5"><button className="min-h-10 cursor-pointer rounded-sm border border-transparent bg-ink px-4 text-[11px] font-semibold text-white disabled:cursor-wait disabled:opacity-60" disabled={busy}>{busy ? "Saving…" : "Save page"}</button>{selected.slug && selected.slug !== "home" && <button className="min-h-10 cursor-pointer rounded-sm border border-[#efd0c9] bg-white px-4 text-[11px] font-semibold text-[#9b3b2a]" type="button" onClick={deletePage}>Delete page</button>}</div>
+        <div className="mt-5 flex items-center gap-2.5"><button className="min-h-10 cursor-pointer rounded-sm border border-transparent bg-ink px-4 text-[11px] font-semibold text-white disabled:cursor-wait disabled:opacity-60" disabled={busy}>{busy ? "Saving…" : "Save page"}</button>{selected.slug && !["home", "wine-tours"].includes(selected.slug) && <button className="min-h-10 cursor-pointer rounded-sm border border-[#efd0c9] bg-white px-4 text-[11px] font-semibold text-[#9b3b2a]" type="button" onClick={deletePage}>Delete page</button>}</div>
       </form>}
     </div>
   </div>;
