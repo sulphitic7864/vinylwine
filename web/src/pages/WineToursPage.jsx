@@ -97,7 +97,7 @@ export default function WineToursPage() {
                     {itinerary.map((stop) => <tr key={stop.stop} className="border-t border-[#383126]">
                       <th scope="row" className="px-3 py-4 text-left font-medium text-[#ef9f27]">{stop.stop}</th>
                       <td className="px-3 py-4">{stop.dates}</td>
-                      <td className="px-3 py-4">{stop.nights}</td>
+                      <td className="!text-[14px] px-3 py-4">{stop.nights}</td>
                     </tr>)}
                   </tbody>
                 </table>
@@ -108,7 +108,7 @@ export default function WineToursPage() {
               <div className="mb-5 [font-family:var(--club-mono)] text-[11px] uppercase tracking-[.2em] text-[#a9874c]">Upcoming Trips</div>
               <div className="grid gap-3">
                 {trips.map((trip) => <article key={trip.id} className="flex min-h-[108px] items-center justify-between gap-5 rounded-[4px] border border-[#302b22] bg-[#171410] px-7 py-6 max-[520px]:min-h-0 max-[520px]:items-start max-[520px]:gap-4 max-[520px]:px-5 max-[520px]:py-5 max-[520px]:flex-col">
-                  <div className="min-w-0"><h3 className="mb-2 mt-0 [font-family:var(--serif-display)] text-[18px] font-normal italic leading-[1.25] text-[#f5f2ec]">{trip.title}</h3><p className="m-0 [font-family:var(--club-mono)] text-[12px] uppercase tracking-[.16em] text-[#b8b1a4]">{trip.dateLabel}</p>{trip.price && <p className="mb-0 mt-2 text-[14px] text-[#ef9f27]">{trip.price}</p>}</div>
+                  <div className="min-w-0"><h3 className="mb-2 mt-0 [font-family:var(--serif-display)] text-[18px] font-normal italic leading-[1.25] text-[#f5f2ec]">{trip.title}</h3><p className="m-0 [font-family:var(--club-sans)] !text-[14px] text-[#c5beb1]">{trip.dateLabel}</p>{trip.price && <p className="mb-0 mt-2 text-[14px] text-[#ef9f27]">{trip.price}</p>}</div>
                   {tripAction(trip)}
                 </article>)}
                 {!trips.length && <p className="m-0 text-[14px] leading-[1.7] text-[#b8b1a4]">No upcoming trips are currently published.</p>}
@@ -125,9 +125,9 @@ export default function WineToursPage() {
             <div className="mb-5 [font-family:var(--club-mono)] text-[11px] uppercase tracking-[.19em] text-[#887b64]">Tours Inquiry</div>
             <h2 className="mb-5 mt-0 [font-family:var(--serif-display)] text-[clamp(38px,4vw,52px)] font-normal leading-[1.08]">Request <em className="font-normal">Information</em></h2>
             <p className="mb-6 mt-0 max-w-[600px] text-[15px] leading-[1.9] text-[#686258]">Fill out the form below and we'll have you set up in no time. Let us know which trip or region you are interested in, and our team will get in touch with you shortly.</p>
-            <p className="m-0 [font-family:var(--club-mono)] text-[10px] uppercase leading-[1.9] tracking-[.15em] text-[#898173]">Limited capacity on all tours<br />Priority access for Wine Club members</p>
+            <p className="m-0 [font-family:var(--club-sans)] text-[14px] leading-[1.7] text-[#5C5850]">Limited capacity on all tours<br />Priority access for Wine Club members</p>
           </div>
-          <div className="[&_form]:border-0 [&_form]:pt-6 [&_form_h3]:mb-5 [&_form_h3]:mt-0 [&_form_h3]:[font-family:var(--serif-display)] [&_form_h3]:text-[19px] [&_form_h3]:font-normal [&_form_label]:[font-family:var(--club-mono)] [&_form_label]:text-[9px] [&_form_label]:font-light [&_form_label]:uppercase [&_form_label]:tracking-[.07em] [&_form_fieldset_label]:[font-family:var(--club-sans)] [&_form_fieldset_label]:normal-case [&_form_fieldset_label]:tracking-normal [&_form_fieldset_label>span]:text-[12px] [&_form_input]:min-h-[38px] [&_form_select]:min-h-[38px] [&_form_textarea]:min-h-[115px] [&_form_button]:w-full [&_form_button]:justify-self-stretch [&_form_button]:bg-[#171512]">
+          <div className="[&_form]:border-0 [&_form]:pt-6 [&_form_h3]:mb-5 [&_form_h3]:mt-0 [&_form_h3]:[font-family:var(--serif-display)] [&_form_h3]:text-[19px] [&_form_h3]:font-normal [&_form_label]:[font-family:var(--club-mono)] [&_form_label]:text-[9px] [&_form_label]:font-light [&_form_label]:uppercase [&_form_label]:tracking-[.07em] [&_form_fieldset_label]:[font-family:var(--club-sans)] [&_form_fieldset_label]:normal-case [&_form_fieldset_label]:tracking-normal [&_form_fieldset_label>span]:!text-[16px] [&_form_input]:min-h-[38px] [&_form_select]:min-h-[38px] [&_form_textarea]:min-h-[115px] [&_form_button]:w-full [&_form_button]:justify-self-stretch [&_form_button]:bg-[#171512]">
             <InquiryForm type="wine-tour" tourTrips={trips} defaultTourId={defaultTourId} />
           </div>
         </div>

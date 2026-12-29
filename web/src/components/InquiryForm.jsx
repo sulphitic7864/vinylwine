@@ -129,7 +129,7 @@ export default function InquiryForm({ type = "contact", tourTrips = [], defaultT
         <label>Phone<input name="phone" type="tel" autoComplete="tel" maxLength="50" placeholder="(999) 999-9999" /></label>
       </div>
     </fieldset> : <label><span>Email <b>(Required)</b></span><input name="email" type="email" required autoComplete="email" maxLength="254" /></label>}
-    {isTour && <label><span>Phone</span><input name="phone" type="text" autoComplete="new-password" maxLength="50" /><small id="wine-tour-phone-note" className="[font-family:var(--club-sans)] text-[11px] italic normal-case tracking-normal text-[#92866f]">This field is for validation purposes and should be left unchanged.</small></label>}
+    {isTour && <div aria-hidden="true" className="pointer-events-none absolute -left-[10000px] top-auto h-px w-px overflow-hidden"><input name="phone" type="text" autoComplete="off" maxLength="50" tabIndex="-1" /></div>}
     {!hasNames && !isContact && <label>Confirm Email<input name="confirmEmail" type="email" required /></label>}
     {!isTour && !isContact && <label>Phone<input name="phone" type="tel" autoComplete="tel" maxLength="50" placeholder="(510) 000-0000" /></label>}
     {isEvent && <>
