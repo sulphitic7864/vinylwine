@@ -239,6 +239,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   #root main p.member-note {
     font-size: 12px !important;
   }
+  #root main #tiers small {
+    font-size: 14px !important;
+  }
   #root header nav a,
   #root header nav summary,
   #root header > a:not(:first-child),

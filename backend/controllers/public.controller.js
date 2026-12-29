@@ -49,7 +49,16 @@ export async function submitInquiry(req, res) {
   if (type === "wine-club" && !["The Novice — $69/month", "The Nostalgist — $149/month"].includes(submittedDetails.membershipTier)) {
     return res.status(400).json({ error: "Choose a Wine Club membership tier." });
   }
-  if (type === "wine-tour" && !["France — September 1–8, 2026", "Burgundy & Rhône — April 12–19, 2027", "Loire, Cognac & Bordeaux — September 1–7, 2027", "Lombardy & Piedmont, Italy — 2027"].includes(submittedDetails.tourInterest)) {
+  const allowedTours = [
+    "The Pressing: Champagne, Burgundy & Bordeaux, September 27 to October 7, 2027",
+    "Burgundy & Rhône — April 12-19, 2027",
+    "Loire, Cognac & Bordeaux — September 1 - 7, 2027",
+    "Lombardy & Piedmont, Italy — 2027"
+  ];
+  const tourInterests = Array.isArray(submittedDetails.tourInterest)
+    ? submittedDetails.tourInterest
+    : [submittedDetails.tourInterest];
+  if (type === "wine-tour" && (!tourInterests.length || tourInterests.some((tour) => !allowedTours.includes(tour)))) {
     return res.status(400).json({ error: "Choose a wine tour to receive information about." });
   }
   const requestedDate = submittedDetails.requestedDate;
