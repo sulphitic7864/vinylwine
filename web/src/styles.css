@@ -6,9 +6,18 @@
   --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
 }
 
+:root {
+  --page-gutter: 48px;
+  --mobile-gutter: 16px;
+  --field-border: #8A8474;
+  --helper-text: #5C5850;
+  --required-ink: #211F1A;
+  --section-label-ink: #8F5810;
+}
+
 html, body, #root { font-family: "DM Sans", Arial, sans-serif; }
 h1, h2, h3, h4, h5, h6 { font-family: "Playfair Display", Georgia, "Times New Roman", serif; }
-button { font-family: "DM Mono", Consolas, "Courier New", monospace; }
+button { font-family: "DM Sans", Arial, sans-serif; }
 main p:not(.member-note), main li {
   font-size: max(16px, 1em);
 }
@@ -17,13 +26,16 @@ main p:not(.member-note), main li {
 .private-img-caption p:last-child { font-size: 20px; }
 .inquiry-form label,
 .inquiry-form legend,
-.inquiry-form [role="group"] > span,
-.inquiry-form small,
-.inquiry-form input,
+.inquiry-form [role="group"] > span { font: 400 14px/1.5 "DM Sans", Arial, sans-serif !important; }
+.inquiry-form input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
 .inquiry-form select,
-.inquiry-form textarea {
-  font-size: max(16px, 1em);
-}
+.inquiry-form textarea { font: 400 16px/1.5 "DM Sans", Arial, sans-serif !important; }
+.inquiry-form small,
+.inquiry-form .fine-print,
+.inquiry-form a { color: var(--helper-text) !important; }
+.inquiry-form label b,
+.inquiry-form legend b,
+.inquiry-form [role="group"] > span b { color: var(--required-ink) !important; font-size: 12px !important; }
 .inquiry-form label,
 .inquiry-form legend,
 .inquiry-form [role="group"] > span { text-transform: capitalize; }
@@ -33,6 +45,7 @@ main p:not(.member-note), main li {
 .site-footer > div:not(.footer-bottom) > a { font-size: max(16px, 1em); }
 .site-footer h2 { font-family: "DM Mono", Consolas, "Courier New", monospace; }
 .site-footer p.tagline { font-size: 20px; }
+.site-footer { padding-inline: var(--page-gutter) !important; }
 
 :root {
   font-family: "DM Sans", Arial, sans-serif;
@@ -56,11 +69,221 @@ main p:not(.member-note), main li {
   --mono: "DM Mono", Consolas, "Courier New", monospace;
 }
 
+header nav a,
+header nav summary,
+header > a:not(:first-child) {
+  font-family: "DM Sans", Arial, sans-serif !important;
+  font-size: 14px !important;
+}
+header { padding-inline: var(--page-gutter) !important; }
+.button,
+button {
+  border-radius: 4px !important;
+  font-family: "DM Sans", Arial, sans-serif !important;
+  font-size: 14px !important;
+}
+main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+main select,
+main textarea {
+  font-family: "DM Sans", Arial, sans-serif !important;
+  font-size: 16px !important;
+}
+.inquiry-form button { font-size: 14px !important; }
+main .section-kicker,
+main .section-label {
+  font-family: "DM Mono", Consolas, "Courier New", monospace !important;
+  font-size: 12px !important;
+}
+main .form-section h4,
+main .event-date small,
+main .event-name small,
+main .month-weekday,
+main .month-day,
+main .month-day a,
+main .calendar-card > span,
+main .calendar-card small,
+main .events-foot,
+.site-footer .footer-bottom {
+  font-size: 12px !important;
+}
+main .section-kicker,
+main .section-label,
+main .contact-details article > span {
+  color: var(--section-label-ink);
+}
+main .hero-location,
+main .hero-note,
+main .scroll-cue,
+main .private-details-overline {
+  font-family: "DM Mono", Consolas, "Courier New", monospace !important;
+  font-size: 12px !important;
+}
+main .page-intro:not([class*="bg-[#0d0a05]"]) .section-kicker,
+main .events-section .section-kicker,
+main .calendar-card > span,
+main .calendar-card small,
+main .contact-details article > span { color: var(--section-label-ink) !important; }
+main .parking-note,
+main .member-note,
+main .event-category,
+main [class~="rounded-full"]:not(a):not(button) { border-radius: 4px !important; }
+main img:not(.pointer-events-none) { border-radius: 4px; }
+main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+main select,
+main textarea {
+  border-color: var(--field-border) !important;
+  border-radius: 4px !important;
+}
+main input:not([type="checkbox"]):not([type="radio"]):not([type="file"])::placeholder,
+main textarea::placeholder { color: var(--helper-text) !important; opacity: 1; }
+main fieldset { border-color: var(--field-border) !important; }
+.newsletter input:not([type="checkbox"]) {
+  background: #F5F2EC !important;
+  color: var(--required-ink) !important;
+}
+.newsletter input:not([type="checkbox"])::placeholder { color: var(--helper-text) !important; }
+.newsletter .consent { color: #F5F2EC !important; }
+.newsletter .consent a { color: #F5F2EC !important; }
+.newsletter label.consent {
+  font-family: "DM Sans", Arial, sans-serif !important;
+  font-size: 14px !important;
+}
+.form-section small,
+.form-section .fine-print,
+.form-section a,
+.date-filter { color: var(--helper-text) !important; }
+.form-section h4 { font-family: "DM Mono", Consolas, "Courier New", monospace !important; }
+.form-section a { font-size: 12px !important; }
+.quick-facts span { font-size: 12px !important; }
+.date-filter { font: 400 14px/1.5 "DM Sans", Arial, sans-serif !important; }
+.contact-comments-help,
+.contact-comments-count { color: var(--helper-text) !important; }
+.contact-layout {
+  width: min(960px, calc(100% - var(--page-gutter) * 2)) !important;
+}
+.hero-content { margin-left: var(--page-gutter) !important; }
+.interior-page .page-intro:not([class*="bg-[#0d0a05]"]) {
+  padding-inline: var(--page-gutter) !important;
+}
+.home-hero .parking-note { font-family: "DM Mono", Consolas, "Courier New", monospace !important; }
+.story-section,
+.events-section,
+.private-inquiry-section,
+.newsletter { padding-inline: var(--page-gutter) !important; }
+
 html { scroll-behavior: smooth; scroll-padding-top: 85px; }
 body { margin: 0; min-width: 320px; }
 a { color: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+@media (max-width: 900px) {
+  header { padding-inline: var(--mobile-gutter) !important; }
+  .site-footer { padding-inline: var(--mobile-gutter) !important; }
+  .contact-layout {
+    width: calc(100% - var(--mobile-gutter) * 2) !important;
+  }
+  main [class*="86vw"] { width: calc(100% - var(--mobile-gutter) * 2) !important; }
+  .interior-page .page-intro:not([class*="bg-[#0d0a05]"]) {
+    padding-inline: var(--mobile-gutter) !important;
+  }
+  .hero-content {
+    margin-inline: var(--mobile-gutter) !important;
+    width: calc(100% - var(--mobile-gutter) * 2) !important;
+  }
+  .story-section,
+  .events-section,
+  .private-inquiry-section,
+  .newsletter { padding-inline: var(--mobile-gutter) !important; }
+}
+
+@layer theme {
+  #root main [class*="text-[6px]"]:not(p):not(li),
+  #root main [class*="text-[7px]"]:not(p):not(li),
+  #root main [class*="text-[8px]"]:not(p):not(li),
+  #root main [class*="text-[9px]"]:not(p):not(li),
+  #root main [class*="text-[10px]"]:not(p):not(li),
+  #root main [class*="text-[11px]"]:not(p):not(li),
+  #root main [class*="font-size:6px"]:not(p):not(li),
+  #root main [class*="font-size:7px"]:not(p):not(li),
+  #root main [class*="font-size:8px"]:not(p):not(li),
+  #root main [class*="font-size:9px"]:not(p):not(li),
+  #root main [class*="font-size:10px"]:not(p):not(li),
+  #root main [class*="font-size:11px"]:not(p):not(li),
+  #root main [class*="font:6px_"]:not(p):not(li),
+  #root main [class*="font:7px_"]:not(p):not(li),
+  #root main [class*="font:8px_"]:not(p):not(li),
+  #root main [class*="font:9px_"]:not(p):not(li),
+  #root main [class*="font:10px_"]:not(p):not(li),
+  #root main [class*="font:11px_"]:not(p):not(li),
+  #root main [class*="font:300_8px_"]:not(p):not(li),
+  #root main [class*="font:300_9px_"]:not(p):not(li),
+  #root main [class*="font:300_10px_"]:not(p):not(li),
+  #root main [class*="font:300_11px_"]:not(p):not(li),
+  #root main [class*="font:400_8px_"]:not(p):not(li),
+  #root main [class*="font:400_9px_"]:not(p):not(li),
+  #root main [class*="font:400_10px_"]:not(p):not(li),
+  #root main [class*="font:400_11px_"]:not(p):not(li),
+  #root main [class*="font:500_8px_"]:not(p):not(li),
+  #root main [class*="font:500_9px_"]:not(p):not(li),
+  #root main [class*="font:500_10px_"]:not(p):not(li),
+  #root main [class*="font:500_11px_"]:not(p):not(li),
+  #root main small:not(p):not(li),
+  #root main p.member-note {
+    font-size: 12px !important;
+  }
+  #root header nav a,
+  #root header nav summary,
+  #root header > a:not(:first-child),
+  #root .button,
+  #root main button {
+    font-family: "DM Sans", Arial, sans-serif !important;
+    font-size: 14px !important;
+  }
+  #root header > a:not(:first-child) { border-radius: 4px !important; }
+  #root main .image-triptych > div > span { font-size: 12px !important; }
+  #root main .calendar-tabs a {
+    font-family: "DM Sans", Arial, sans-serif !important;
+    font-size: 14px !important;
+  }
+  #root main .calendar-actions a,
+  #root main .event-date small,
+  #root main .event-name small,
+  #root main .month-weekday,
+  #root main .month-day,
+  #root main .month-day a,
+  #root main .calendar-card > span,
+  #root main .calendar-card small,
+  #root main .events-foot {
+    font-size: 12px !important;
+  }
+  #root .site-footer h2 { font-size: 12px !important; }
+  #root main .contact-details article > span,
+  #root main .image-triptych > div > span,
+  #root main .quick-facts span,
+  #root main .hours-card > a,
+  #root main .form-section small,
+  #root main .contact-inquiry form h3 {
+    font-size: 12px !important;
+  }
+  #root main .contact-details article > span,
+  #root main .form-section h4,
+  #root main .contact-inquiry form h3 {
+    font-family: "DM Mono", Consolas, "Courier New", monospace !important;
+  }
+  #root main .contact-inquiry form h3 { font-size: 12px !important; }
+}
+
+#root main button[class]:not(p):not(li):not(span),
+#root main a.button[class]:not(p):not(li):not(span) {
+  font-family: "DM Sans", Arial, sans-serif !important;
+  font-size: 14px !important;
+}
+#root main .image-triptych > div > span { font-size: 12px !important; }
+#root main .choice-group label > span:not(p):not(li) {
+  font-family: "DM Sans", Arial, sans-serif !important;
+  font-size: 14px !important;
+}
 
 @layer base {
   h1, h2, h3, h4, h5, h6 { font-weight: bold; }
@@ -72,4 +295,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   h6 { display: block; margin-block: 2.33em; font-size: .67em; }
   p { display: block; margin-block: 1em; }
   ul, ol { margin-block: 1em; padding-inline-start: 40px; }
+}
+
+@layer properties {
+  #root main button,
+  #root main a.button {
+    font-family: "DM Sans", Arial, sans-serif !important;
+    font-size: 14px !important;
+  }
 }

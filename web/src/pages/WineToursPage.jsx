@@ -28,7 +28,7 @@ export default function WineToursPage() {
     ["Côtes du Rhône, Avignon & Provence", "April 12–19, 2027 · 8 days", "Join the waitlist"]
   ];
   const buttonClass = "inline-flex min-h-10 items-center justify-center gap-3 border border-[#a9762f] px-4 [font-family:var(--club-mono)] text-[9px] uppercase tracking-[.13em] text-[#f5f2ec] no-underline transition-colors hover:bg-[#ba7517] hover:text-[#171512]";
-  const tourCtaClass = "mb-10 inline-flex min-h-[46px] items-center justify-center gap-3 border border-[#8f5810] bg-[#8f5810] px-[30px] py-[15px] [font-family:var(--club-mono)] text-[12px] leading-[16px] uppercase tracking-[.13em] text-[#faeeda] no-underline transition-colors hover:bg-[#ba7517] hover:text-[#171512] max-[520px]:gap-2 max-[520px]:px-5 max-[520px]:text-[10px]";
+  const tourCtaClass = "button mb-10 inline-flex min-h-[46px] items-center justify-center gap-3 border border-[#8f5810] bg-[#8f5810] px-[30px] py-[15px] [font-family:var(--club-sans)] text-[14px] leading-[16px] uppercase tracking-[.13em] text-[#faeeda] no-underline transition-colors hover:bg-[#ba7517] hover:text-[#171512] max-[520px]:gap-2 max-[520px]:px-5";
 
   return <Layout>
     <Seo title={page.title} description={page.metaDescription} />
@@ -89,7 +89,7 @@ export default function WineToursPage() {
               <div className="grid gap-3">
                 {upcoming.map(([title, date, action]) => <article key={title} className="flex min-h-[108px] items-center justify-between gap-5 rounded-xl border border-[#302b22] bg-[#171410] px-7 py-6 max-[520px]:min-h-0 max-[520px]:items-start max-[520px]:gap-4 max-[520px]:px-5 max-[520px]:py-5 max-[520px]:flex-col">
                   <div className="min-w-0"><h3 className="mb-2 mt-0 [font-family:var(--serif-display)] text-[16px] font-normal italic leading-[1.25] text-[#f5f2ec]">{title}</h3><p className="m-0 [font-family:var(--club-mono)] text-[10px] uppercase tracking-[.16em] text-[#81796e]">{date}</p></div>
-                  <a className="shrink-0 rounded-full border border-[#5b411b] bg-[#2b2110] px-5 py-2.5 [font-family:var(--club-mono)] text-[10px] uppercase tracking-[.1em] text-[#ef9f27] no-underline transition-colors hover:border-[#ba7517] hover:bg-[#ba7517] hover:text-[#171512]" href="#inquire">{action}</a>
+                  <a className="button shrink-0 rounded-[4px] border border-[#5b411b] bg-[#2b2110] px-5 py-2.5 [font-family:var(--club-sans)] text-[14px] uppercase tracking-[.1em] text-[#ef9f27] no-underline transition-colors hover:border-[#ba7517] hover:bg-[#ba7517] hover:text-[#171512]" href="#inquire">{action}</a>
                 </article>)}
               </div>
               <p className="mb-0 mt-5 text-[12px] italic leading-[1.7] text-[#81796e]">We travel in small groups, on purpose. Members get first access — always.</p>

@@ -13,7 +13,7 @@ export default function WineClubPage() {
   const lastHeadlineWord = headlineWords.pop();
   const remainingHeadline = headlineWords.join(" ");
   const kicker = "mb-5 [font-family:var(--club-mono)] text-[10px] font-normal uppercase tracking-[.17em] text-[#c28a37]";
-  const button = "inline-flex min-h-[44px] items-center justify-center gap-6 rounded-[4px] border px-5 [font-family:var(--club-mono)] text-[10px] font-medium uppercase tracking-[.13em] no-underline transition-colors";
+  const button = "button inline-flex min-h-[44px] items-center justify-center gap-6 rounded-[4px] border px-5 [font-family:var(--club-sans)] text-[14px] font-medium uppercase tracking-[.13em] no-underline transition-colors";
   const tierData = [
     {
       label: "The Novice",
