@@ -30,7 +30,7 @@ export const pages = {
     content: {
       eyebrow: "VINYL COMMUNITY",
       headline: "Vinyl Wine Tours",
-      intro: "Small-group wine tours led by Vinyl's founder and sommelier. Private tastings, 5-star stays, and access most travelers never get. France 2026, more to come.",
+      intro: "Small-group wine tours led by Vinyl's founder and sommelier. Private tastings, 5-star stays, and access most travelers never get. France 2027, more to come.",
       image: "https://sipspinsavor.com/wp-content/themes/vinyl-theme/images/kenwood-speaker.webp"
     }
   },

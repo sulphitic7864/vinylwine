@@ -7,22 +7,15 @@ import { usePage } from "../hooks/usePage.js";
 export default function WineToursPage() {
   const { page, error } = usePage("wine-tours");
   const content = page.content;
+  const intro = (content.intro || "").replace("France 2026", "France 2027");
   const headline = (content.headline || "Vinyl Wine Tours").trim().split(/\s+/);
   const itinerary = [
-    ["Paris", "1 night", "A gentle start: arrive, settle in, and share a beautiful welcome dinner in the city that makes every glass feel right."],
-    ["Champagne", "2 nights · Reims & Épernay", "Intimate visits to legendary Champagne houses and smaller, exceptional producers — far beyond the usual cellar tours."],
-    ["Cognac", "1 night", "A special detour most wine trips overlook: personal time with producers and a closer look at the art of distillation and aging."],
-    ["Bordeaux", "3 nights", "Plenty of unhurried time in one of the world's finest wine regions, with carefully chosen château visits, outstanding tastings, and memorable meals."]
-  ];
-  const included = [
-    "5-star boutique accommodations", "All meals, daily breakfast to dinner",
-    "Wine & Champagne with meals", "Private tastings at world-class producers",
-    "Exclusive access not open to the public", "Private driver pickup at airport",
-    "Dedicated French-speaking driver throughout", "All tasting fees & reservations",
-    "Seamless luggage handling", "Surprise touches along the way"
+    ["Champagne", "September 27 to 30", "3"],
+    ["Burgundy", "September 30 to October 3", "3"],
+    ["Bordeaux", "October 3 to 7", "4"]
   ];
   const upcoming = [
-    ["France — Paris, Loire, Cognac & Bordeaux", "September 1–8, 2026", "Reserve now"],
+    ["The Pressing: Champagne, Burgundy & Bordeaux", "September 27 to October 7, 2027 · 10 nights · 3 regions", "Reserve Now"],
     ["Lombardy & Piedmont, Italy", "2027 · Details coming soon", "Join the waitlist"],
     ["Loire, Cognac & Bordeaux", "September 1–7, 2027 · 7 days", "Join the waitlist"],
     ["Côtes du Rhône, Avignon & Provence", "April 12–19, 2027 · 8 days", "Join the waitlist"]
@@ -45,9 +38,9 @@ export default function WineToursPage() {
         <div className="relative z-10 max-w-[560px]">
           <div className="mb-5 flex items-center gap-3 [font-family:var(--club-mono)] text-[9px] uppercase tracking-[.2em] text-[#c28a37]"><span className="h-px w-8 bg-[#a9762f]" />WINE TOURS</div>
           <h1 className="mb-5 mt-0 [font-family:var(--serif-display)] text-[clamp(48px,6vw,76px)] font-normal leading-[1.02]">{headline[0]} <em className="font-normal">{headline.slice(1).join(" ") || "Wine Tours"}</em></h1>
-          <p className="mb-7 mt-0 max-w-[500px] text-[13px] font-light leading-[1.85] text-[#d4cfc5b8]">{content.intro}</p>
+          <p className="mb-7 mt-0 max-w-[500px] text-[13px] font-light leading-[1.85] text-[#d4cfc5b8]">{intro}</p>
           <div className="flex flex-wrap gap-3">
-            <a className={`${buttonClass} bg-[#8d5818]`} href="#tour-details">Explore France 2026 <span aria-hidden="true">→</span></a>
+            <a className={`${buttonClass} bg-[#8d5818]`} href="#tour-details">Explore France 2027 <span aria-hidden="true">→</span></a>
             <a className="inline-flex min-h-10 items-center justify-center border border-[#5a4a31] px-4 [font-family:var(--club-mono)] text-[9px] uppercase tracking-[.13em] text-[#e2ddd3] no-underline transition-colors hover:border-[#ba7517] hover:text-[#e3b65d]" href="#inquire">Request info</a>
           </div>
         </div>
@@ -57,31 +50,42 @@ export default function WineToursPage() {
         <div className="mx-auto grid max-w-[1180px] grid-cols-[.95fr_1.05fr] gap-[clamp(40px,6vw,86px)] max-[760px]:grid-cols-1 max-[760px]:gap-12">
           <div>
             <div className="mb-4 flex items-center gap-3 [font-family:var(--club-mono)] text-[9px] uppercase tracking-[.2em] text-[#c28a37]"><span className="h-px w-8 bg-[#a9762f]" />Vinyl Community</div>
-            <h2 className="mb-3 mt-0 [font-family:var(--serif-display)] text-[clamp(38px,4vw,54px)] font-normal leading-[1.05]">Inaugural <em className="font-normal text-[#ef9f27]">France</em> Wine Tour</h2>
-            <p className="mb-7 mt-0 [font-family:var(--club-mono)] text-[9px] uppercase tracking-[.16em] text-[#a99d87]">September 1 – 8, 2026&nbsp; · &nbsp;8 Days&nbsp; · &nbsp;4 Regions</p>
+            <h2 className="mb-3 mt-0 [font-family:var(--serif-display)] text-[clamp(38px,4vw,54px)] font-normal leading-[1.05]">The Pressing: <em className="font-normal text-[#ef9f27]">Champagne, Burgundy &amp; Bordeaux.</em></h2>
+            <p className="mb-7 mt-0 [font-family:var(--club-mono)] text-[12px] uppercase tracking-[.16em] text-[#a99d87]">September 27 to October 7, 2027 · 10 nights · 3 regions.</p>
             <p className="mb-4 mt-0 text-[12px] leading-[1.85] text-[#c5beb1]">This isn't a typical group tour. It's Vinyl in France. The ease, the quality, the people who make it feel right, now set against some of the world's greatest wine regions. Private tastings, exceptional meals, 5-star boutique stays, and seamless logistics so you can simply show up and enjoy.</p>
             <p className="mb-0 mt-0 text-[12px] leading-[1.85] text-[#c5beb1]">You'll be guided the whole way by our in-house Sommelier and Founder Chamaine. Along the way we'll be joined by a few special industry friends who open doors most people never get to walk through.</p>
             <div className="my-6 flex flex-wrap gap-2">
               {["Immersive", "Curated", "Intentional", "5-Star", "All-Inclusive"].map((value) => <span key={value} className="rounded-full border border-[#ba751755] bg-[#ba75171f] px-4 py-[7px] [font-family:var(--club-mono)] text-[10px] uppercase leading-none tracking-[.12em] text-[#ef9f27]">{value}</span>)}
             </div>
-            <a className={tourCtaClass} href="#inquire">Request trip information <span aria-hidden="true">→</span></a>
+            <a className={tourCtaClass} href="#inquire">Request Trip Information <span aria-hidden="true">→</span></a>
             <div className="relative mt-8 min-h-[360px] overflow-hidden rounded-[18px] border border-[#4c3b25] bg-cover bg-center p-9 max-[640px]:min-h-0 max-[640px]:p-5" style={{ backgroundImage: `linear-gradient(110deg, rgba(13,10,5,.88), rgba(13,10,5,.66)), url("${image.bubbles}")` }}>
               <div className="relative">
                 <h3 className="mb-5 mt-0 [font-family:var(--club-mono)] text-[11px] uppercase tracking-[.2em] text-[#ef9f27]">What's Included</h3>
-                <ul className="m-0 grid list-none grid-cols-2 gap-x-6 gap-y-4 p-0 max-[520px]:grid-cols-1">
-                  {included.map((item) => <li key={item} className="flex gap-2 text-[13px] leading-[1.6] text-[#f0e9db]"><span className="shrink-0 text-[#ef9f27]" aria-hidden="true">—</span>{item}</li>)}
-                </ul>
+                <p className="m-0 text-[14px] leading-[1.7] text-[#f0e9db]">2027 inclusions will be provided by Vinyl.</p>
               </div>
             </div>
           </div>
 
           <div className="pt-[62px] max-[760px]:pt-0">
-            <div className="mb-4 [font-family:var(--club-mono)] text-[9px] uppercase tracking-[.18em] text-[#a9874c]">September 2026 · Itinerary</div>
-            <div className="border-t border-[#383126]">
-              {itinerary.map(([place, nights, detail]) => <article key={place} className="grid grid-cols-[118px_minmax(0,1fr)] gap-5 border-b border-[#383126] py-5 max-[520px]:grid-cols-1 max-[520px]:gap-2">
-                <div><h3 className="mb-2 mt-0 [font-family:var(--serif-display)] text-[20px] font-normal text-[#ef9f27]">{place}</h3><span className="[font-family:var(--club-mono)] text-[8px] uppercase tracking-[.12em] text-[#8e8067]">{nights}</span></div>
-                <p className="m-0 text-[10px] leading-[1.7] text-[#b8b1a4]">{detail}</p>
-              </article>)}
+            <div className="mb-4 [font-family:var(--club-mono)] text-[12px] uppercase tracking-[.18em] text-[#a9874c]">September–October 2027 · Itinerary</div>
+            <div className="overflow-x-auto rounded-[4px] border border-[#383126]">
+              <table className="w-full table-fixed border-collapse text-left">
+                <caption className="sr-only">The Pressing: Champagne, Burgundy &amp; Bordeaux itinerary</caption>
+                <thead className="bg-[#171410] [font-family:var(--club-mono)] text-[12px] uppercase tracking-[.1em] text-[#a99d87]">
+                  <tr>
+                    <th scope="col" className="w-[30%] px-3 py-3 font-normal">Stop</th>
+                    <th scope="col" className="px-3 py-3 font-normal">Dates (2027)</th>
+                    <th scope="col" className="w-[16%] px-3 py-3 font-normal">Nights</th>
+                  </tr>
+                </thead>
+                <tbody className="text-[14px] text-[#f0e9db]">
+                  {itinerary.map(([place, dates, nights]) => <tr key={place} className="border-t border-[#383126]">
+                    <th scope="row" className="px-3 py-4 text-left font-medium text-[#ef9f27]">{place}</th>
+                    <td className="px-3 py-4">{dates}</td>
+                    <td className="px-3 py-4">{nights}</td>
+                  </tr>)}
+                </tbody>
+              </table>
             </div>
 
             <div className="mt-9">

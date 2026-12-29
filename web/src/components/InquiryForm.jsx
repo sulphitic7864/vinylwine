@@ -147,7 +147,7 @@ export default function InquiryForm({ type = "contact" }) {
       </fieldset>
       <fieldset className={choiceGroupClass}>
         <legend>Wine Tour Interest</legend>
-        {["The Pressing: Champagne, Burgundy & Bordeaux, September 27 to October 7, 2027", "Burgundy & Rhône — April 12-19, 2027", "Loire, Cognac & Bordeaux — September 1 - 7, 2027", "Lombardy & Piedmont, Italy — 2027"].map((tour) => <label key={tour}><input type="checkbox" name="tourInterest" value={tour} /><span className="!text-[16px]">{tour}</span></label>)}
+        {["The Pressing: Champagne, Burgundy & Bordeaux, September 27 to October 7, 2027", "Burgundy & Rhône — April 12-19, 2027", "Loire, Cognac & Bordeaux — September 1 - 7, 2027", "Lombardy & Piedmont, Italy — 2027"].map((tour) => <label key={tour}><input type="checkbox" name="tourInterest" value={tour} defaultChecked={tour.startsWith("The Pressing:")} /><span className="!text-[16px]">{tour}</span></label>)}
         <p className="m-0 px-2 pt-2 text-[10px] italic leading-[1.6] text-[#70695e]">Let us know which trips you're interested in — we'll reach out with details.</p>
       </fieldset>
     </>}
