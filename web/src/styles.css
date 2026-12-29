@@ -95,6 +95,7 @@ main .section-label {
   font-size: 12px !important;
 }
 main .form-section h4,
+main .event-date strong,
 main .event-date small,
 main .event-name small,
 main .month-weekday,
@@ -127,6 +128,12 @@ main .parking-note,
 main .member-note,
 main .event-category,
 main [class~="rounded-full"]:not(a):not(button) { border-radius: 4px !important; }
+main .event-date,
+main .event-date small,
+main .event-name small { color: var(--helper-text) !important; }
+main .event-date strong,
+main .event-date small,
+main .event-name small { font-size: 14px !important; }
 main img:not(.pointer-events-none) { border-radius: 4px; }
 main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
 main select,
@@ -247,6 +254,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     font-size: 14px !important;
   }
   #root main .calendar-actions a,
+  #root main .event-date strong,
   #root main .event-date small,
   #root main .event-name small,
   #root main .month-weekday,
@@ -301,6 +309,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   #root main button,
   #root main a.button {
     font-family: "DM Sans", Arial, sans-serif !important;
+    font-size: 14px !important;
+  }
+  #root main .event-date strong,
+  #root main .event-date small,
+  #root main .event-name small {
+    color: #5C5850 !important;
     font-size: 14px !important;
   }
 }
