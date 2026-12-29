@@ -12,7 +12,7 @@
   --color-sand: #E6DCCA;
   --color-submit-ink: #1C1B18;
   --font-mono: "DM Mono", Consolas, "Courier New", monospace;
-  --font-display: "Playfair", Georgia, serif;
+  --font-display: "Playfair Display", Georgia, serif;
 }
 
 @layer base {

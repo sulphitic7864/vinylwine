@@ -3,11 +3,11 @@
 @theme {
   --font-sans: "DM Sans", Arial, sans-serif;
   --font-mono: "DM Mono", Consolas, "Courier New", monospace;
-  --font-display: "Playfair", Georgia, "Times New Roman", serif;
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
 }
 
 html, body, #root { font-family: "DM Sans", Arial, sans-serif; }
-h1, h2, h3, h4, h5, h6 { font-family: "Playfair", Georgia, "Times New Roman", serif; }
+h1, h2, h3, h4, h5, h6 { font-family: "Playfair Display", Georgia, "Times New Roman", serif; }
 button { font-family: "DM Mono", Consolas, "Courier New", monospace; }
 main p, main li, main a:not(.button), main .button, main button {
   font-size: max(16px, 1em);
@@ -61,8 +61,8 @@ main .contact-details article > span { font-size: max(16px, 1em); }
   --light-sand: #F3EEE5;
   --sand: #E6DCCA;
   --submit-ink: #1C1B18;
-  --serif: "Playfair", Georgia, "Times New Roman", serif;
-  --serif-display: "Playfair", Georgia, "Times New Roman", serif;
+  --serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --serif-display: "Playfair Display", Georgia, "Times New Roman", serif;
   --club-sans: "DM Sans", sans-serif;
   --club-mono: "DM Mono", monospace;
   --mono: "DM Mono", Consolas, "Courier New", monospace;
