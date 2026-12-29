@@ -79,7 +79,7 @@ export default function GalleryPage({ collectionSlug }) {
   }, [lightboxOpen, activeImages]);
 
   const pageTitle = collection ? `${collection.title} · Gallery | Vinyl Wine Bar & Shop` : "Gallery · Vinyl Wine Bar & Shop";
-  const pageDescription = collection?.description || "Explore the Wine Tour Photos and Club Atmosphere galleries at Vinyl Wine Bar & Shop in Alameda.";
+  const pageDescription = collection?.description || "Explore the Wine Tours and Vinyl Vibes galleries at Vinyl Wine Bar & Shop in Alameda.";
 
   return <Layout>
     <Seo title={pageTitle} description={pageDescription} />
@@ -89,7 +89,7 @@ export default function GalleryPage({ collectionSlug }) {
         <div className="absolute inset-0 -z-10 bg-black/45" />
         <div>
           <p className="mb-3 font-mono text-[9px] tracking-[.22em] text-[#e7c999]">{collection ? "GALLERY COLLECTION" : "VINYL WINE BAR & SHOP"}</p>
-          <h1 className="[font:400_clamp(42px,_7vw,_86px)/1.1_var(--serif)] uppercase tracking-[.08em] max-[640px]:[font-size:clamp(34px,_10vw,_52px)]">{collection?.title || "Gallery"}</h1>
+          <h1 className="[font:400_clamp(42px,_7vw,_86px)/1.1_var(--serif)] max-[640px]:[font-size:clamp(34px,_10vw,_52px)]">{collection?.title || "Gallery"}</h1>
         </div>
       </section>
       <section className="mx-auto max-w-[1440px] px-[5vw] py-[68px] max-[640px]:px-[7vw] max-[640px]:py-[48px]">
@@ -98,13 +98,13 @@ export default function GalleryPage({ collectionSlug }) {
           <div className="mb-10 text-center">
             <p className="mb-3 font-mono text-[9px] tracking-[.2em] text-[#887b64]">GOOD WINE. GOOD MUSIC. GOOD COMPANY.</p>
             <h2 className="mb-4 [font:400_clamp(32px,_4vw,_48px)/1.15_var(--serif)] text-[#25211a]">Explore the Gallery</h2>
-            <p className="mx-auto max-w-[620px] text-[14px] leading-[1.8] text-[#756d61]">Choose a collection to explore Wine Tour Photos or the Club Atmosphere at Vinyl.</p>
+            <p className="mx-auto max-w-[620px] text-[14px] leading-[1.8] text-[#756d61]">Choose a collection to explore Wine Tours or Vinyl Vibes at Vinyl.</p>
           </div>
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-7">
             {galleryCollections.map((item) => {
               const section = sections.find(({ title }) => title === item.sectionTitle);
               const cover = section?.images[0];
-              return <Link className="group relative block min-h-[340px] overflow-hidden bg-[#171512] text-[#f5f2ec] no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ba7517] max-[640px]:min-h-[290px]" key={item.slug} to={`/gallery/${item.slug}/`}>
+              return <Link className="group relative block min-h-[340px] overflow-hidden bg-[#171512] text-[#F5F2EC]! no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ba7517] max-[640px]:min-h-[290px]" key={item.slug} to={`/gallery/${item.slug}/`}>
                 <img className="absolute inset-0 h-full w-full object-cover opacity-65 transition-transform duration-700 group-hover:scale-[1.04]" src={cover?.src || image.hero} alt={cover?.alt || ""} loading="lazy" referrerPolicy="no-referrer" />
                 <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-black/10" />
                 <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-5 p-7 max-[640px]:p-5">

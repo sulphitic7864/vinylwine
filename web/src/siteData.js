@@ -36,13 +36,13 @@ export const defaultGallerySections = [
 export const galleryCollections = [
   {
     slug: "wine-tour-photos",
-    title: "Wine Tour Photos",
+    title: "Wine Tours",
     sectionTitle: "Wine Tours",
     description: "A look at the bottles, pours, and places that make every wine tour memorable."
   },
   {
     slug: "club-atmosphere",
-    title: "Club Atmosphere",
+    title: "Vinyl Vibes",
     sectionTitle: "Club Atmosphere",
     description: "The room, the records, and the people who make Vinyl feel like home."
   }
