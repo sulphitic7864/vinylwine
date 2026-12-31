@@ -94,16 +94,17 @@ export default function HomePage() {
             <span className="tagline">Sip. Spin. Savor.</span>
           </div>
         </div>
-        <div className={"hours-card [position:relative] [z-index:1] [border-left:1px_solid_rgba(245,242,236,.12)] [padding:78px_0_16px_4.4vw] [&_table]:[width:max-content] [&_table]:[max-width:100%] [&_table]:[border-collapse:collapse] [&_table]:[margin-top:28px] [&_tr]:[border-bottom:1px_solid_rgba(245,242,236,.12)] [&_tr:last-child]:[border-bottom:0] [&_th]:[padding:14px_0] [&_th]:[text-align:left] [&_th]:[font-weight:400] [&_th]:[font-size:12px] [&_th]:[letter-spacing:.08em] [&_td]:[padding:14px_0] [&_td]:[font-size:15px] [&_td]:[font-weight:400] [&_td]:[text-align:left] [&>_a]:[display:inline-block] [&>_a]:[margin-top:24px] [&>_a]:[font:10px_var(--mono)] [&>_a]:[letter-spacing:.08em] [&>_a]:[text-decoration:none] [&>_a]:[color:#ef9f27] [&>_a:hover]:[color:#f5f2ec] max-[900px]:[border-left:0] max-[900px]:[border-top:1px_solid_rgba(245,242,236,.12)] max-[900px]:[padding:42px_0_16px] max-[640px]:[padding-top:32px]"}>
+        <div className={"hours-card [position:relative] [z-index:1] [border-left:1px_solid_rgba(245,242,236,.12)] [padding:78px_0_16px_4.4vw] [&_table]:[width:100%] [&_table]:[max-width:100%] [&_table]:[border-collapse:collapse] [&_table]:[margin-top:28px] [&_tr]:[border-bottom:1px_solid_rgba(245,242,236,.12)] [&_th]:[width:25%] [&_th]:[padding:11px_0] [&_th]:[text-align:left] [&_th]:[font-weight:400] [&_th]:[font-size:12px] [&_td]:[padding:11px_0] [&_td]:[font-size:15px] [&_td]:[font-weight:400] [&_td]:[text-align:left] [&>_a]:[display:inline-block] [&>_a]:[font:12px_var(--mono)] [&>_a]:[letter-spacing:.08em] [&>_a]:[text-decoration:none] [&>_a]:[color:#ef9f27] [&>_a:hover]:[color:#f5f2ec] max-[900px]:[border-left:0] max-[900px]:[border-top:1px_solid_rgba(245,242,236,.12)] max-[900px]:[padding:42px_0_16px] max-[640px]:[padding-top:32px]"}>
           <div className={"section-kicker [font:400_10px_var(--mono)] [letter-spacing:.19em] [text-transform:uppercase] [margin-bottom:20px] [color:#c28a37] [font-size:9px]"}>HOURS</div>
           <table>
-            <thead><tr><th scope="col">DAY</th><th scope="col" className="!text-right">HOURS</th></tr></thead>
             <tbody className="[color:rgba(245,242,236,.65)]">{hours.map(([day, time]) => <tr key={day}><th scope="row" className="uppercase">{day}</th><td>{time}</td></tr>)}</tbody>
           </table>
-          <div className="mt-6 flex items-center justify-center gap-4 font-mono text-[10px] tracking-[.08em]">
+          <div className="mt-6 flex flex-wrap items-center justify-start gap-4 font-mono text-[12px] tracking-[.08em]">
             <a className="!text-[#ef9f27] no-underline transition-colors hover:!text-[#f5f2ec] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ef9f27]" href="https://maps.google.com/?q=2350+Saratoga+St+Alameda+CA+94501" target="_blank" rel="noreferrer">Get directions ↗</a>
             <span className="text-[rgba(239,159,39,.55)]" aria-hidden="true">|</span>
             <a className="!text-[#ef9f27] no-underline transition-colors hover:!text-[#f5f2ec] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ef9f27]" href="https://wine.sipspinsavor.com/" target="_blank" rel="noreferrer">SHOP WINE ↗</a>
+            <span className="text-[rgba(239,159,39,.55)]" aria-hidden="true">|</span>
+            <a className="!text-[#ef9f27] no-underline transition-colors hover:!text-[#f5f2ec] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ef9f27]" href="https://wine.sipspinsavor.com/" target="_blank" rel="noreferrer">GIFT CARDS ↗</a>
           </div>
         </div>
       </section>

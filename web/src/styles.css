@@ -176,8 +176,7 @@ main fieldset { border-color: var(--field-border) !important; }
 .home-hero .parking-note { font-family: "DM Mono", Consolas, "Courier New", monospace !important; }
 .story-section,
 .events-section,
-.private-inquiry-section,
-.newsletter { padding-inline: var(--page-gutter) !important; }
+.private-inquiry-section { padding-inline: var(--page-gutter) !important; }
 
 html { scroll-behavior: smooth; scroll-padding-top: 85px; }
 body { margin: 0; min-width: 320px; }
@@ -201,8 +200,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   }
   .story-section,
   .events-section,
-  .private-inquiry-section,
-  .newsletter { padding-inline: var(--mobile-gutter) !important; }
+  .private-inquiry-section { padding-inline: var(--mobile-gutter) !important; }
 }
 
 @layer theme {
